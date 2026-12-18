@@ -9,12 +9,12 @@ import {
 } from "react";
 import { CategoryId, FLOOR_DATA, FloorData, GameDetails } from "../data";
 import { categoryDisplayName } from "../categories/registry";
+import { WinScreen } from "./win-screen";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import classNames from "classnames";
 import { PROJECTOR_MESSAGE_TYPE } from "../presenter/page";
 import Round from "./round";
 import { useLocalStorage } from "usehooks-ts";
-import confetti from "canvas-confetti";
 import FloorPageLayout from "../components/FloorPageLayout";
 import FloorButton from "../components/FloorButton";
 
@@ -50,6 +50,14 @@ export function Projector() {
   const { categories: communityCategories } = useCommunityCategories(inPlay);
 
   const [isRandomizing, setIsRandomizing] = useState(false);
+
+  // Who just won a duel; shows the win screen briefly before the floor.
+  const [duelWinner, setDuelWinner] = useState<string | null>(null);
+  useEffect(() => {
+    if (!duelWinner) return;
+    const t = setTimeout(() => setDuelWinner(null), 5000);
+    return () => clearTimeout(t);
+  }, [duelWinner]);
 
   // Ensure we only render after hydration to avoid mismatch
   useEffect(() => {
@@ -225,6 +233,7 @@ export function Projector() {
     });
     setSelectedFloorPiece(newWinnerPiece);
     setRound(undefined);
+    setDuelWinner(winner.person);
   };
 
   const onStartRound = useCallback(
@@ -248,21 +257,6 @@ export function Projector() {
       new Set(gameDetails?.data?.map((piece: FloorData) => piece.person) ?? []),
     [gameDetails]
   );
-
-  useEffect(() => {
-    if (whoIsRemaining.size === 1) {
-      const timeout = setInterval(() => {
-        // Confetti
-        confetti({
-          particleCount: 100,
-          spread: 300,
-          origin: { y: 0.5 },
-        });
-      }, 2000);
-
-      return () => clearInterval(timeout);
-    }
-  }, [whoIsRemaining]);
 
   if (!gameDetails) {
     return (
@@ -293,11 +287,17 @@ export function Projector() {
 
   if (whoIsRemaining.size === 1) {
     return (
-      <FloorPageLayout>
-        <div className="flex flex-col items-center justify-center h-full text-white text-9xl font-bold w-full">
-          <p className="text-center">{Array.from(whoIsRemaining)[0]} wins!</p>
-        </div>
-      </FloorPageLayout>
+      <WinScreen
+        name={Array.from(whoIsRemaining)[0]}
+        subtitle="takes the whole floor!"
+        loop
+      />
+    );
+  }
+
+  if (duelWinner) {
+    return (
+      <WinScreen name={duelWinner} subtitle="wins the duel!" />
     );
   }
 

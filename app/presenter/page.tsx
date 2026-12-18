@@ -30,6 +30,72 @@ export enum PRESENTER_MESSAGE_TYPE {
   END_ROUND = "END_ROUND",
 }
 
+/** Live mirror of the projector's clocks for the host. */
+function PresenterTimer({
+  round,
+}: {
+  round: {
+    challenger: FloorData;
+    defender: FloorData;
+    roundState: REVEAL_STATE;
+    challengerTimeLeft?: number;
+    defenderTimeLeft?: number;
+    currentTurn?: "challenger" | "defender";
+    countdown?: number | null;
+  };
+}) {
+  const paused = round.roundState === REVEAL_STATE.REVEALED;
+  const side = (who: "challenger" | "defender") => {
+    const time =
+      (who === "challenger" ? round.challengerTimeLeft : round.defenderTimeLeft) ??
+      45;
+    const active = round.currentTurn === who;
+    const color = who === "challenger" ? "#ff6b35" : "#00d4ff";
+    return (
+      <div
+        className={`flex-1 rounded-lg border-4 p-4 flex items-center justify-between transition-all ${
+          active ? "" : "opacity-40"
+        }`}
+        style={{
+          borderColor: active ? color : "#444",
+          boxShadow: active ? `0 0 30px ${color}66` : undefined,
+        }}
+      >
+        <div>
+          <p className="text-xs font-bold tracking-widest text-white/60">
+            {who.toUpperCase()}
+            {active ? (paused ? " · PAUSED" : " · TICKING") : ""}
+          </p>
+          <p className="text-2xl font-bold text-white">
+            {who === "challenger" ? round.challenger.person : round.defender.person}
+          </p>
+        </div>
+        <p
+          className={`text-6xl font-black tabular-nums ${
+            time <= 10 ? "text-red-500" : "text-white"
+          }`}
+        >
+          {time}
+        </p>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      {round.countdown != null && (
+        <p className="text-center text-4xl font-black text-yellow-400">
+          Starting in {round.countdown}…
+        </p>
+      )}
+      <div className="flex gap-4">
+        {side("challenger")}
+        {side("defender")}
+      </div>
+    </div>
+  );
+}
+
 export default function PresenterPage({
   params,
   searchParams,
@@ -45,6 +111,10 @@ export default function PresenterPage({
     exampleIndex: number;
     roundState: REVEAL_STATE;
     example: ResolvedExample;
+    challengerTimeLeft?: number;
+    defenderTimeLeft?: number;
+    currentTurn?: "challenger" | "defender";
+    countdown?: number | null;
   }>();
   const [gameDetails, setGameDetails] = useState<GameDetails | undefined>(
     undefined
@@ -156,6 +226,7 @@ export default function PresenterPage({
     });
 
     setRoundDetails(undefined);
+    setDebugExamples(undefined);
   };
 
   const triggerPassRound = () => {
@@ -178,14 +249,22 @@ export default function PresenterPage({
           setRoundDetails({
             category: event.data.category,
             challenger: event.data.challenger,
+            challengerTimeLeft: event.data.challengerTimeLeft,
+            countdown: event.data.countdown,
+            currentTurn: event.data.currentTurn,
             defender: event.data.defender,
+            defenderTimeLeft: event.data.defenderTimeLeft,
+            example: event.data.example,
             exampleIndex: event.data.selectedExampleIndex,
             roundState: event.data.state,
-            example: event.data.example,
           });
+          // The projector shuffles each round; mirror its order so the
+          // presenter's answer list lines up with the picture on screen.
+          setDebugExamples(event.data.debugExamples);
           break;
         case PRESENTER_MESSAGE_TYPE.END_ROUND:
           setRoundDetails(undefined);
+          setDebugExamples(undefined);
           break;
         default:
           console.warn("Unknown message type", event.data.type);
@@ -609,6 +688,7 @@ export default function PresenterPage({
             Round Details
           </h3>
           {desktopPlayWarning}
+          <PresenterTimer round={roundDetails} />
           <div className="flex flex-col md:flex-row gap-4 mb-6">
             {roundDetails.roundState === REVEAL_STATE.NOT_STARTED && (
               <FloorButton

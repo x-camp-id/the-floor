@@ -10,8 +10,9 @@ import {
   PROJECTOR_MESSAGE_TYPE,
 } from "../presenter/page";
 import { useSound } from "../hooks/useSound";
-import { useSearchParams } from "next/navigation";
 import FloorPageLayout from "../components/FloorPageLayout";
+import { RoundView } from "./round-view";
+import { seededShuffle } from "../../lib/shuffle";
 
 export enum REVEAL_STATE {
   NOT_STARTED = "NOT_STARTED",
@@ -33,6 +34,9 @@ export enum REVEAL_STATE {
  */
 const KEEP_BEHIND = 1;
 const KEEP_AHEAD = 3;
+
+/** Each player's clock at the start of a duel. */
+export const ROUND_SECONDS = 45;
 
 export default function Round({
   category,
@@ -76,13 +80,12 @@ export default function Round({
     }
     return presenterChannelRef.current;
   }, []);
-  const searchParams = useSearchParams();
   const { playSound, preloadSounds } = useSound();
 
   const [selectedExampleIndex, setSelectedExampleIndex] = useState(0);
 
-  const [challengerTimeLeft, setChallengerTimeLeft] = useState(45);
-  const [defenderTimeLeft, setDefenderTimeLeft] = useState(45);
+  const [challengerTimeLeft, setChallengerTimeLeft] = useState(ROUND_SECONDS);
+  const [defenderTimeLeft, setDefenderTimeLeft] = useState(ROUND_SECONDS);
 
   const [currentTurn, setCurrentTurn] = useState<"challenger" | "defender">();
 
@@ -95,15 +98,16 @@ export default function Round({
   const revealExampleNameRef = useRef(revealExampleName);
   const selectedExampleIndexRef = useRef(selectedExampleIndex);
 
-  const examples = useMemo(() => {
-    if (searchParams.get("debug") === "true") {
-      // Copy first: `rawExamples` is the memoised resolution, and sorting in
-      // place rewrote the category itself.
-      return [...rawExamples].sort(() => Math.random() - 0.5);
-    }
-
-    return rawExamples;
-  }, [rawExamples, searchParams]);
+  // Every round plays the category in a fresh random order. The seed is
+  // drawn once per round, so a later re-resolution of the category -- e.g.
+  // community categories refetching -- gives the same order instead of
+  // reshuffling the pictures mid-round. A new round remounts this component
+  // and draws a new seed.
+  const [shuffleSeed] = useState(() => Math.floor(Math.random() * 2 ** 32));
+  const examples = useMemo(
+    () => seededShuffle(rawExamples, shuffleSeed),
+    [rawExamples, shuffleSeed]
+  );
 
   useEffect(() => {
     revealExampleNameRef.current = revealExampleName;
@@ -302,16 +306,24 @@ export default function Round({
   useEffect(() => {
     const example = examples[selectedExampleIndex];
     channel().postMessage({
-      type: PRESENTER_MESSAGE_TYPE.SET_CURRENT_ROUND_EXAMPLE,
       category,
+      challenger,
+      challengerTimeLeft,
+      countdown,
+      currentTurn,
+      debugExamples: examples,
+      defender,
+      defenderTimeLeft,
       example,
       selectedExampleIndex,
       state: revealExampleName,
-      debugExamples: examples,
-      challenger,
-      defender,
+      type: PRESENTER_MESSAGE_TYPE.SET_CURRENT_ROUND_EXAMPLE,
     });
   }, [
+    challengerTimeLeft,
+    defenderTimeLeft,
+    currentTurn,
+    countdown,
     selectedExampleIndex,
     examples,
     channel,
@@ -369,96 +381,27 @@ export default function Round({
   }
 
   return (
-    <FloorPageLayout>
-      <div className="p-10 relative w-full h-full">
-        <div className="flex flex-col items-center justify-center bg-white h-[75vh] mx-auto rounded-lg p-4">
-          <RoundDisplay
-            examples={examples}
-            selectedExampleIndex={selectedExampleIndex}
-          />
-        </div>
-        <div className="flex flex-col gap-2 w-full">
-          <div className="flex flex-row gap-2 w-full justify-between p-2">
-            <div
-              className={classNames(
-                "bg-blue-500 outline outline-4 outline-yellow-500 px-6 py-3 transform skew-x-[15deg] flex items-center justify-center min-w-[120px] min-h-[60px] rounded",
-                {
-                  "bg-red-500": currentTurn === "challenger" && isBad,
-                  "bg-gray-500": currentTurn !== "challenger" && !isFinished,
-                  "bg-green-500": currentTurn !== "challenger" && isFinished,
-                }
-              )}
-            >
-              <p className="text-2xl font-bold text-white uppercase transform skew-x-[-15deg]">
-                {challenger.person}
-              </p>
-            </div>
-            <div
-              className={classNames(
-                "bg-blue-500 outline outline-4 outline-yellow-500 px-6 py-3 transform skew-x-[-15deg] flex items-center justify-center min-w-[120px] min-h-[60px] rounded",
-                {
-                  "bg-red-500": currentTurn === "defender" && isBad,
-                  "bg-gray-500": currentTurn !== "defender" && !isFinished,
-                  "bg-green-500": currentTurn !== "defender" && isFinished,
-                }
-              )}
-            >
-              <p className="text-2xl font-bold text-white uppercase transform skew-x-[15deg]">
-                {defender.person}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-row gap-2 w-full px-4">
-            <div
-              className={classNames(
-                "bg-blue-600 px-6 py-4 rounded flex items-center justify-center min-w-[120px]",
-                {
-                  "outline outline-4 outline-yellow-500":
-                    currentTurn === "challenger",
-                  "bg-green-500": currentTurn !== "challenger" && isFinished,
-                  "bg-red-500": currentTurn === "challenger" && isBad,
-                  "bg-gray-500": currentTurn !== "challenger" && !isFinished,
-                }
-              )}
-            >
-              <p className="text-4xl font-bold text-white">
-                {challengerTimeLeft}
-              </p>
-            </div>
-            <div
-              className={classNames(
-                "flex-1 bg-blue-600 px-6 py-4 rounded flex items-center justify-center",
-                {
-                  "bg-red-500": isBad,
-                }
-              )}
-            >
-              <p className="text-4xl font-bold uppercase text-white">
-                {revealExampleName !== REVEAL_STATE.NOT_REVEALED
-                  ? examples[selectedExampleIndex]?.name || ""
-                  : ""}
-              </p>
-            </div>
-            <div
-              className={classNames(
-                "bg-blue-600 px-6 py-4 rounded flex items-center justify-center min-w-[120px]",
-                {
-                  "outline outline-4 outline-yellow-500":
-                    currentTurn === "defender",
-                  "bg-green-500": currentTurn !== "defender" && isFinished,
-                  "bg-red-500": currentTurn === "defender" && isBad,
-                  "bg-gray-500": currentTurn !== "defender" && !isFinished,
-                }
-              )}
-            >
-              <p className={"text-4xl font-bold text-white"}>
-                {defenderTimeLeft}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </FloorPageLayout>
+    <RoundView
+      image={
+        <RoundDisplay
+          examples={examples}
+          selectedExampleIndex={selectedExampleIndex}
+        />
+      }
+      challengerName={challenger.person}
+      defenderName={defender.person}
+      challengerTime={challengerTimeLeft}
+      defenderTime={defenderTimeLeft}
+      maxTime={ROUND_SECONDS}
+      currentTurn={currentTurn}
+      answer={
+        revealExampleName !== REVEAL_STATE.NOT_REVEALED
+          ? examples[selectedExampleIndex]?.name || ""
+          : ""
+      }
+      isBad={isBad}
+      isFinished={isFinished}
+    />
   );
 }
 
