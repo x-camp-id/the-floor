@@ -45,6 +45,18 @@ export enum PRESENTER_MESSAGE_TYPE {
 }
 
 /**
+ * Pass and Correct only work while a picture is up and someone's clock is
+ * running. The round reads NOT_REVEALED from Start Round on, but no one has
+ * the turn until the 3-2-1 ends.
+ */
+function canMarkAnswer(round: {
+  roundState: REVEAL_STATE;
+  currentTurn?: "challenger" | "defender";
+}): boolean {
+  return round.roundState === REVEAL_STATE.NOT_REVEALED && !!round.currentTurn;
+}
+
+/**
  * Projector status. Until one answers our pings, prompt to open it; once one
  * is connected, say so (and warn if a second one is answering too, since two
  * projectors would each run their own round).
@@ -478,10 +490,7 @@ export default function PresenterPage({
 
       // Handle "1" key for Pass
       if (event.key === "1") {
-        const isDisabled =
-          roundDetails.roundState === REVEAL_STATE.PASSED ||
-          roundDetails.roundState === REVEAL_STATE.REVEALED;
-        if (!isDisabled) {
+        if (canMarkAnswer(roundDetails)) {
           triggerPassRound();
         }
       }
@@ -495,10 +504,7 @@ export default function PresenterPage({
 
       // Handle "2" key for Correct
       if (event.key === "2") {
-        const isDisabled =
-          roundDetails.roundState === REVEAL_STATE.REVEALED ||
-          roundDetails.roundState === REVEAL_STATE.PASSED;
-        if (!isDisabled) {
+        if (canMarkAnswer(roundDetails)) {
           triggerRevealRound();
         }
       }
@@ -913,10 +919,7 @@ export default function PresenterPage({
                       className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                       onClick={() => triggerPassRound()}
                       style={{ backgroundColor: "#dc2626", borderColor: "#fca5a5" }}
-                      disabled={
-                        roundDetails.roundState === REVEAL_STATE.PASSED ||
-                        roundDetails.roundState === REVEAL_STATE.REVEALED
-                      }
+                      disabled={!canMarkAnswer(roundDetails)}
                     >
                       Pass{" "}
                       <code className="ml-2 px-2 py-1 bg-black/30 rounded">
@@ -928,10 +931,7 @@ export default function PresenterPage({
                       className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                       onClick={() => triggerRevealRound()}
                       style={{ backgroundColor: "#16a34a", borderColor: "#86efac" }}
-                      disabled={
-                        roundDetails.roundState === REVEAL_STATE.REVEALED ||
-                        roundDetails.roundState === REVEAL_STATE.PASSED
-                      }
+                      disabled={!canMarkAnswer(roundDetails)}
                     >
                       Correct{" "}
                       <code className="ml-2 px-2 py-1 bg-black/30 rounded">

@@ -175,6 +175,14 @@ export default function Round({
     async (timeout: number = 1000) => {
       await new Promise((resolve) => setTimeout(resolve, timeout));
 
+      // A clock can run out while this timer waits (a pass leaves the clock
+      // running for 3 s). Advancing then would reopen a finished round: Pass
+      // and Correct come back, and a Correct hands the turn on, so the player
+      // who ran out could still win on a 0-0 tie.
+      if (revealExampleNameRef.current === REVEAL_STATE.FINISHED) {
+        return;
+      }
+
       // Read the index as it is when the timer fires rather than when this
       // callback was created. Advancing from a captured value meant a call
       // made a few examples ago would set the round back to that example,
@@ -191,18 +199,21 @@ export default function Round({
     [examples]
   );
 
+  // Pass and Correct only count once the 3-2-1 is over. START_ROUND sets
+  // NOT_REVEALED before the intro, so without the turn check a press during
+  // the intro used up a picture and started the challenger's clock early.
   const onPass = useCallback(async () => {
-    if (revealExampleName !== REVEAL_STATE.NOT_REVEALED) {
+    if (revealExampleName !== REVEAL_STATE.NOT_REVEALED || !currentTurn) {
       return;
     }
 
     setRevealExampleName(REVEAL_STATE.PASSED);
     emitSound("incorrect-buzz");
     await onNext(3000);
-  }, [onNext, revealExampleName]);
+  }, [currentTurn, onNext, revealExampleName]);
 
   const onReveal = useCallback(async () => {
-    if (revealExampleName !== REVEAL_STATE.NOT_REVEALED) {
+    if (revealExampleName !== REVEAL_STATE.NOT_REVEALED || !currentTurn) {
       return;
     }
 
@@ -250,6 +261,13 @@ export default function Round({
       return;
     }
 
+    // Set the ref as well as the state, so a next-picture timer that fires
+    // before React re-renders already sees the round as finished.
+    const finishOnTime = () => {
+      revealExampleNameRef.current = REVEAL_STATE.FINISHED;
+      setRevealExampleName(REVEAL_STATE.FINISHED);
+    };
+
     const interval = setInterval(async () => {
       // Check the ref value to avoid needing revealExampleName in dependencies
       if (
@@ -265,7 +283,7 @@ export default function Round({
         setChallengerTimeLeft((prev) => {
           const newTime = prev - 1;
           if (newTime <= 0) {
-            setRevealExampleName(REVEAL_STATE.FINISHED);
+            finishOnTime();
             return 0;
           }
           return newTime;
@@ -274,8 +292,7 @@ export default function Round({
         setDefenderTimeLeft((prev) => {
           const newTime = prev - 1;
           if (newTime <= 0) {
-            setRevealExampleName(REVEAL_STATE.FINISHED);
-
+            finishOnTime();
             return 0;
           }
           return newTime;
