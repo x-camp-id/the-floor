@@ -18,6 +18,7 @@ import { emitSound } from "./sound-bus";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { RoundView } from "./round-view";
 import { seededShuffle } from "../../lib/shuffle";
+import { useLightImage } from "../../lib/lightImage";
 import { IntroStage, RoundIntro } from "./round-intro";
 import { WinPopup } from "./win-popup";
 
@@ -488,6 +489,12 @@ export function RoundDisplay({
   playing?: boolean;
 }) {
   const current = examples[selectedExampleIndex];
+  // A white logo on a transparent background would vanish on the white
+  // board, so such a picture gets a dark panel behind it instead.
+  const darkBackdrop = useLightImage(
+    current && "src" in current ? current.src : undefined
+  );
+
   if (current && isAudioExample(current)) {
     return (
       <SongDisplay example={current} hideAnswer={hideAnswer} playing={playing} />
@@ -496,6 +503,13 @@ export function RoundDisplay({
 
   return (
     <div className="relative w-full h-full flex items-center justify-center">
+      <div
+        aria-hidden
+        className={classNames(
+          "absolute inset-0 rounded-xl bg-neutral-800 transition-opacity duration-200",
+          darkBackdrop ? "opacity-100" : "opacity-0"
+        )}
+      />
       {examples.map((example, index) => {
         const isSelected = index === selectedExampleIndex;
         if (isAudioExample(example)) return null;
@@ -537,6 +551,13 @@ export function RoundDisplay({
               }
             )}
             key={`${example.src}-${index}`}
+            // The board is white, so a white logo on a transparent background
+            // would vanish. drop-shadow follows the alpha outline: such a logo
+            // gets a dark rim, and every other picture just a faint shadow.
+            style={{
+              filter:
+                "drop-shadow(0 0 1px rgba(0,0,0,0.55)) drop-shadow(0 2px 6px rgba(0,0,0,0.2))",
+            }}
             loading="eager"
             decoding="sync"
           />
