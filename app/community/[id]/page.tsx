@@ -20,6 +20,7 @@ import {
   reportCategory,
   setCategoryHidden,
 } from "../api";
+import { useCapabilities } from "../useCapabilities";
 
 /**
  * Everything in one category, with credits.
@@ -36,6 +37,7 @@ export default function CommunityCategoryPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const { readOnly, upstreamUrl } = useCapabilities();
 
   const [category, setCategory] = useState<CommunityCategoryView | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -246,12 +248,23 @@ export default function CommunityCategoryPage({
           </ul>
 
           <div className="flex flex-wrap gap-4 mt-4">
-            <button
-              onClick={onReport}
-              className="text-xs text-white/40 hover:text-red-300"
-            >
-              Report this category
-            </button>
+            {readOnly && upstreamUrl ? (
+              <a
+                href={`${upstreamUrl}/community/${category.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-white/40 hover:text-[#00d4ff]"
+              >
+                View or report on {new URL(upstreamUrl).host}
+              </a>
+            ) : (
+              <button
+                onClick={onReport}
+                className="text-xs text-white/40 hover:text-red-300"
+              >
+                Report this category
+              </button>
+            )}
             {category.isAdmin && (
               <button
                 onClick={onToggleHidden}

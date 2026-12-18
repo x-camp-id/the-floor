@@ -27,6 +27,22 @@ paste a list instead.
 This fallback refuses to start in production, so there's no way to accidentally
 ship it.
 
+## Self-hosting without your own pool
+
+Don't want a database or bucket? Mirror an existing deployment's pool:
+
+```
+COMMUNITY_UPSTREAM_URL=https://the-floor-game.vercel.app
+```
+
+`proxy.ts` then sends the two public reads -- the listing and a single
+category -- to that site, without this browser's cookies, and refuses every
+write (create, vote, report, admin) with a 403 pointing there. The community
+pages notice (`readOnly` from `/api/community/capabilities`) and hide those
+buttons, linking to the upstream instead. Images load straight from the
+upstream's R2. Read at runtime, so no rebuild is needed to switch it.
+The routing lives in `lib/community/upstream.ts`.
+
 ## Going live
 
 Three services, all on free tiers.

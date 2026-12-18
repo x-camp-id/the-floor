@@ -26,6 +26,7 @@ import {
   saveItems,
   suggestItems,
 } from "../api";
+import { useCapabilities } from "../useCapabilities";
 
 /** How many images we fetch at once. Enough to feel quick, few enough to be polite. */
 const CONCURRENCY = 3;
@@ -59,10 +60,7 @@ export default function CreateCategoryPage() {
    * depend on a key that may not be set, and offering a button that answers
    * 503 is worse than not offering it.
    */
-  const [capabilities, setCapabilities] = useState({
-    aiSuggestions: false,
-    webImageSearch: false,
-  });
+  const capabilities = useCapabilities();
 
   /**
    * Which source auto-fill uses.
@@ -72,18 +70,6 @@ export default function CreateCategoryPage() {
    * and one category spends fifty calls, so it stays opt-in per category.
    */
   const [useWebForAutoFill, setUseWebForAutoFill] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/community/capabilities")
-      .then((response) => response.json())
-      .then((found) =>
-        setCapabilities({
-          aiSuggestions: Boolean(found.aiSuggestions),
-          webImageSearch: Boolean(found.webImageSearch),
-        })
-      )
-      .catch(() => undefined);
-  }, []);
 
   // Auto-fill walks the grid in the background; this lets it stop cleanly when
   // the author hits Stop.
@@ -376,6 +362,39 @@ export default function CreateCategoryPage() {
   const withImages = cells.filter((cell) => cell.item.imageUrl).length;
   const pickingCell = cells.find((cell) => cell.item.id === picking);
   const editingCell = cells.find((cell) => cell.item.id === editing);
+
+  if (capabilities.readOnly && capabilities.upstreamUrl) {
+    return (
+      <FloorPageLayout>
+        <div className="p-8 md:p-20 max-w-2xl mx-auto flex flex-col gap-6 text-center">
+          <h1 className="text-4xl font-bold glow-text" style={{ color: "#00d4ff" }}>
+            Create on the original site
+          </h1>
+          <p className="text-white/80">
+            Community categories here are a read-only copy of{" "}
+            {new URL(capabilities.upstreamUrl).host}. Make your category there
+            and it&rsquo;ll show up here once it&rsquo;s published.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href={`${capabilities.upstreamUrl}/community/create`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FloorButton variant="rectangular" className="font-semibold">
+                Open {new URL(capabilities.upstreamUrl).host}
+              </FloorButton>
+            </a>
+            <Link href="/community">
+              <FloorButton variant="rectangular" className="font-semibold">
+                Browse the pool
+              </FloorButton>
+            </Link>
+          </div>
+        </div>
+      </FloorPageLayout>
+    );
+  }
 
   if (published) {
     return (
