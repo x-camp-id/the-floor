@@ -24,9 +24,11 @@ import {
   reportCategory,
   voteOnCategory,
 } from "./api";
+import { useCapabilities } from "./useCapabilities";
 
 export default function CommunityPage() {
   const [sort, setSort] = useState<"top" | "new">("top");
+  const { readOnly, upstreamUrl } = useCapabilities();
   const [categories, setCategories] = useState<CommunityCategorySummary[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
@@ -217,16 +219,36 @@ export default function CommunityPage() {
               <Link href="/categories" className="underline text-[#00d4ff]">
                 built-in categories
               </Link>
-              , which are hand-made. Vote on what&rsquo;s good and report
-              anything that isn&rsquo;t.
+              , which are hand-made.{" "}
+              {readOnly && upstreamUrl ? (
+                <>
+                  This list comes from{" "}
+                  <a
+                    href={`${upstreamUrl}/community`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-[#00d4ff]"
+                  >
+                    {new URL(upstreamUrl).host}
+                  </a>
+                  {" "}&mdash; create, vote and report over there.
+                </>
+              ) : (
+                <>
+                  Vote on what&rsquo;s good and report anything that
+                  isn&rsquo;t.
+                </>
+              )}
             </p>
           </div>
 
-          <Link href="/community/create">
-            <FloorButton variant="rectangular" className="font-semibold">
-              Create a category
-            </FloorButton>
-          </Link>
+          {!readOnly && (
+            <Link href="/community/create">
+              <FloorButton variant="rectangular" className="font-semibold">
+                Create a category
+              </FloorButton>
+            </Link>
+          )}
         </div>
 
         {own.length > 0 && (
@@ -340,11 +362,18 @@ export default function CommunityPage() {
                 className="underline text-[#00d4ff]"
               >
                 Clear the search
-              </button>{" "}
-              or{" "}
-              <Link href="/community/create" className="underline text-[#00d4ff]">
-                make it yourself.
-              </Link>
+              </button>
+              {!readOnly && (
+                <>
+                  {" "}or{" "}
+                  <Link
+                    href="/community/create"
+                    className="underline text-[#00d4ff]"
+                  >
+                    make it yourself.
+                  </Link>
+                </>
+              )}
             </p>
           </div>
         )}
@@ -352,11 +381,16 @@ export default function CommunityPage() {
         {status === "ready" && categories.length === 0 && !query && (
           <div className="text-white/60 py-16 text-center flex flex-col gap-3">
             <p>Nothing here yet.</p>
-            <p>
-              <Link href="/community/create" className="underline text-[#00d4ff]">
-                Make the first one.
-              </Link>
-            </p>
+            {!readOnly && (
+              <p>
+                <Link
+                  href="/community/create"
+                  className="underline text-[#00d4ff]"
+                >
+                  Make the first one.
+                </Link>
+              </p>
+            )}
           </div>
         )}
 
@@ -417,6 +451,16 @@ export default function CommunityPage() {
                   </div>
 
                   <div className="flex items-center gap-2 mt-auto">
+                    {readOnly && (
+                      <span
+                        className="text-white/50 text-sm"
+                        title="Score on the original site"
+                      >
+                        ▲ {category.score}
+                      </span>
+                    )}
+                    {!readOnly && (
+                    <>
                     <button
                       onClick={() => onVote(category.id, 1)}
                       disabled={category.isOwner}
@@ -444,6 +488,8 @@ export default function CommunityPage() {
                     >
                       ▼
                     </button>
+                    </>
+                    )}
 
                     <div className="flex-1" />
 
@@ -465,12 +511,14 @@ export default function CommunityPage() {
                     )}
                   </div>
 
-                  <button
-                    onClick={() => onReport(category.id)}
-                    className="text-xs text-white/40 hover:text-red-300 self-start"
-                  >
-                    Report
-                  </button>
+                  {!readOnly && (
+                    <button
+                      onClick={() => onReport(category.id)}
+                      className="text-xs text-white/40 hover:text-red-300 self-start"
+                    >
+                      Report
+                    </button>
+                  )}
                 </div>
               </div>
             );
