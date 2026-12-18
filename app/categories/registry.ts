@@ -257,9 +257,9 @@ export const resolveCategory = (
 };
 
 /**
- * Every category a host can currently assign to a player: curated, then the
- * Daily Music sets, then community, each group alphabetical -- the order the
- * presenter's dropdown shows.
+ * Every category a host can currently assign to a player: today's Daily Music
+ * sets on top where they're easy to find, then curated, then community, each
+ * group alphabetical -- the order the presenter's dropdown shows.
  */
 export const listSelectableCategories = (
   community: Readonly<Record<string, CommunityCategory>> = {}
@@ -279,8 +279,8 @@ export const listSelectableCategories = (
     a.name.localeCompare(b.name);
 
   return [
-    ...curated,
     ...stored.filter((c) => c.source === "daily").sort(byName),
+    ...curated,
     ...stored.filter((c) => c.source === "community").sort(byName),
   ];
 };

@@ -164,9 +164,9 @@ describe("daily categories in the registry", () => {
     expect(resolved?.examples).toHaveLength(30);
   });
 
-  it("lists daily sets after curated categories", () => {
+  it("lists daily sets first, above the curated categories", () => {
     const listed = listSelectableCategories(stored);
-    expect(listed.at(-1)).toEqual({ id: daily.id, name: "Daily Music #1", source: "daily" });
+    expect(listed[0]).toEqual({ id: daily.id, name: "Daily Music #1", source: "daily" });
   });
 
   it("knows which days a saved game still needs", () => {
