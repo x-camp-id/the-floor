@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { proxiedImageUrl } from "@/lib/community/imageProxy";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
@@ -196,7 +197,7 @@ export default function CommunityCategoryPage({
               <div className="aspect-square bg-black flex items-center justify-center">
                 {item.imageUrl ? (
                   <img
-                    src={item.imageUrl}
+                    src={proxiedImageUrl(item.imageUrl)}
                     alt={item.name}
                     loading="lazy"
                     className="w-full h-full object-contain"

@@ -7,6 +7,7 @@ import {
   type TextExample,
 } from "../data";
 import { DAILY_ID_PREFIX, dailyIdDate } from "../../lib/dailyMusic";
+import { proxiedImageUrl } from "../../lib/community/imageProxy";
 
 /**
  * Turning a category key into something the screen can render.
@@ -229,7 +230,11 @@ export const resolveCommunityCategory = (
   id: storedCategoryKey(category.id),
   name: category.name,
   source: isDailyCategoryId(category.id) ? "daily" : "community",
-  examples: category.examples,
+  // Stored snapshots hold the original r2.dev URLs; serve them through our
+  // own domain, which also covers games saved before the proxy existed.
+  examples: category.examples.map((example) =>
+    "src" in example ? { ...example, src: proxiedImageUrl(example.src) } : example
+  ),
 });
 
 /**

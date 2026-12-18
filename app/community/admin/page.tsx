@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { proxiedImageUrl } from "@/lib/community/imageProxy";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -231,7 +232,7 @@ export default function CommunityAdminPage() {
                   {row.previewImageUrls.map((url) => (
                     <img
                       key={url}
-                      src={url}
+                      src={proxiedImageUrl(url)}
                       alt=""
                       loading="lazy"
                       className="w-full h-16 object-cover bg-black"

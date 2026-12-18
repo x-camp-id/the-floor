@@ -1,5 +1,6 @@
 "use client";
 
+import { proxiedImageUrl } from "@/lib/community/imageProxy";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
@@ -572,7 +573,7 @@ export default function EditCategoryPage({
 
       {editing && editingItem?.imageUrl && (
         <ImageEditor
-          src={editingItem.imageUrl}
+          src={proxiedImageUrl(editingItem.imageUrl)}
           itemName={editingItem.name}
           onSave={(blob) => onSaveEdit(editing, blob)}
           onClose={() => setEditing(null)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { proxiedImageUrl } from "@/lib/community/imageProxy";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -624,7 +625,7 @@ export default function CreateCategoryPage() {
 
       {editing && editingCell?.item.imageUrl && (
         <ImageEditor
-          src={editingCell.item.imageUrl}
+          src={proxiedImageUrl(editingCell.item.imageUrl)}
           itemName={editingCell.item.name}
           onSave={(blob) => onSaveEdit(editing, blob)}
           onClose={() => setEditing(null)}
