@@ -13,6 +13,11 @@ import { useSound } from "../hooks/useSound";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { RoundView } from "./round-view";
 import { seededShuffle } from "../../lib/shuffle";
+import { IntroStage, RoundIntro } from "./round-intro";
+import { WinPopup } from "./win-popup";
+
+/** How long each intro card stays up before the next step, in ms. */
+const INTRO_MS: Record<IntroStage, number> = { category: 2600, ready: 1600 };
 
 export enum REVEAL_STATE {
   NOT_STARTED = "NOT_STARTED",
@@ -90,6 +95,7 @@ export default function Round({
   const [currentTurn, setCurrentTurn] = useState<"challenger" | "defender">();
 
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [intro, setIntro] = useState<IntroStage | null>(null);
 
   const [revealExampleName, setRevealExampleName] = useState<REVEAL_STATE>(
     REVEAL_STATE.NOT_STARTED
@@ -195,6 +201,21 @@ export default function Round({
     setCurrentTurn(currentTurn === "challenger" ? "defender" : "challenger");
   }, [currentTurn, onNext, playSound, revealExampleName]);
 
+  // "GET READY!" -> category card -> 3-2-1.
+  useEffect(() => {
+    if (intro === null) return;
+    const timer = setTimeout(() => {
+      if (intro === "ready") {
+        setIntro("category");
+        return;
+      }
+      setIntro(null);
+      setCountdown(3);
+      playSound("countdown");
+    }, INTRO_MS[intro]);
+    return () => clearTimeout(timer);
+  }, [intro, playSound]);
+
   useEffect(() => {
     if (countdown === null) {
       return;
@@ -272,9 +293,8 @@ export default function Round({
     const onMessage = (event: MessageEvent) => {
       switch (event.data.type) {
         case PROJECTOR_MESSAGE_TYPE.START_ROUND:
-          setCountdown(3);
+          setIntro("ready");
           setRevealExampleName(REVEAL_STATE.NOT_REVEALED);
-          handlers.current.playSound("countdown");
           break;
         case PROJECTOR_MESSAGE_TYPE.FINISH_ROUND:
           handlers.current.onRoundFinish(event.data.forceWin);
@@ -368,6 +388,17 @@ export default function Round({
     );
   }
 
+  if (currentTurn == null && intro !== null) {
+    return (
+      <RoundIntro
+        stage={intro}
+        categoryName={resolved?.name ?? String(category)}
+        challengerName={challenger.person}
+        defenderName={defender.person}
+      />
+    );
+  }
+
   if (currentTurn == null) {
     return (
       <FloorPageLayout>
@@ -380,8 +411,17 @@ export default function Round({
     );
   }
 
+  // Same rule as onRoundFinish: more time left wins, a tie goes to the defender.
+  const challengerWins = challengerTimeLeft > defenderTimeLeft;
   return (
-    <RoundView
+    <>
+      {isFinished && (
+        <WinPopup
+          winnerName={challengerWins ? challenger.person : defender.person}
+          winnerRole={challengerWins ? "challenger" : "defender"}
+        />
+      )}
+      <RoundView
       image={
         <RoundDisplay
           examples={examples}
@@ -401,7 +441,8 @@ export default function Round({
       }
       isBad={isBad}
       isFinished={isFinished}
-    />
+      />
+    </>
   );
 }
 

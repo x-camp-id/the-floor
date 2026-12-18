@@ -51,14 +51,6 @@ export function Projector() {
 
   const [isRandomizing, setIsRandomizing] = useState(false);
 
-  // Who just won a duel; shows the win screen briefly before the floor.
-  const [duelWinner, setDuelWinner] = useState<string | null>(null);
-  useEffect(() => {
-    if (!duelWinner) return;
-    const t = setTimeout(() => setDuelWinner(null), 5000);
-    return () => clearTimeout(t);
-  }, [duelWinner]);
-
   // Ensure we only render after hydration to avoid mismatch
   useEffect(() => {
     setMounted(true);
@@ -233,7 +225,6 @@ export function Projector() {
     });
     setSelectedFloorPiece(newWinnerPiece);
     setRound(undefined);
-    setDuelWinner(winner.person);
   };
 
   const onStartRound = useCallback(
@@ -292,12 +283,6 @@ export function Projector() {
         subtitle="takes the whole floor!"
         loop
       />
-    );
-  }
-
-  if (duelWinner) {
-    return (
-      <WinScreen name={duelWinner} subtitle="wins the duel!" />
     );
   }
 

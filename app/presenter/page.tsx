@@ -719,6 +719,7 @@ export default function PresenterPage({
                       variant="rectangular"
                       className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                       onClick={() => triggerPassRound()}
+                      style={{ backgroundColor: "#dc2626", borderColor: "#fca5a5" }}
                       disabled={
                         roundDetails.roundState === REVEAL_STATE.PASSED ||
                         roundDetails.roundState === REVEAL_STATE.REVEALED
@@ -733,6 +734,7 @@ export default function PresenterPage({
                       variant="rectangular"
                       className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                       onClick={() => triggerRevealRound()}
+                      style={{ backgroundColor: "#16a34a", borderColor: "#86efac" }}
                       disabled={
                         roundDetails.roundState === REVEAL_STATE.REVEALED ||
                         roundDetails.roundState === REVEAL_STATE.PASSED
