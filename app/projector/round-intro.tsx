@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import FloorPageLayout from "../components/FloorPageLayout";
-import { playSting, playWhoosh } from "./sfx";
+import { emitSound } from "./sound-bus";
 
 const CSS = `
 @keyframes intro-zoom {
@@ -38,8 +38,7 @@ export function RoundIntro({
   defenderName: string;
 }) {
   useEffect(() => {
-    if (stage === "ready") playWhoosh();
-    else playSting();
+    emitSound(stage === "ready" ? "whoosh" : "sting");
   }, [stage]);
 
   return (

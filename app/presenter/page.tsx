@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CategoryId, FloorData, GameDetails } from "../data";
 import {
   categoryDisplayName,
+  isAudioExample,
   listSelectableCategories,
   resolveCategory,
   type ResolvedExample,
@@ -14,6 +15,9 @@ import FloorButton from "../components/FloorButton";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { useLocalStorage } from "usehooks-ts";
 import Link from "next/link";
+import { getHighlightedFloorPieceCategories } from "../../lib/floor";
+import { useSoundHost } from "../projector/sound-bus";
+import { useSongPlayer } from "../hooks/useSongPlayer";
 
 export enum PROJECTOR_MESSAGE_TYPE {
   RANDOMIZER = "RANDOMIZER",
@@ -23,11 +27,165 @@ export enum PROJECTOR_MESSAGE_TYPE {
   FINISH_ROUND = "FINISH_ROUND",
   PASS_ROUND = "PASS_ROUND",
   REVEAL_ROUND = "REVEAL_ROUND",
+  REPLAY_SONG = "REPLAY_SONG",
+  /** Host clicked a tile on the presenter's copy of the floor. */
+  SELECT_TILE = "SELECT_TILE",
+  /** Play one practice round on the projector, outside any game. */
+  START_SINGLE_ROUND = "START_SINGLE_ROUND",
+  /** "Is a projector open?" -- answered with PRESENTER_MESSAGE_TYPE.PROJECTOR_PONG. */
+  PING = "PING",
 }
+
+const PROJECTOR_WINDOW_NAME = "the-floor-projector";
 
 export enum PRESENTER_MESSAGE_TYPE {
   SET_CURRENT_ROUND_EXAMPLE = "SET_CURRENT_ROUND_EXAMPLE",
   END_ROUND = "END_ROUND",
+  PROJECTOR_PONG = "PROJECTOR_PONG",
+}
+
+/**
+ * Projector status. Until one answers our pings, prompt to open it; once one
+ * is connected, say so (and warn if a second one is answering too, since two
+ * projectors would each run their own round).
+ */
+function ProjectorHint({
+  onOpen,
+  projectors,
+}: {
+  onOpen: () => void;
+  /** How many projector windows answered the last pings. */
+  projectors: number;
+}) {
+  if (projectors === 1) {
+    return (
+      <div className="w-full max-w-3xl rounded-lg border-2 border-green-400/70 bg-green-500/10 p-3 text-green-200 font-semibold">
+        ✓ Projector connected. Sound plays from this window, through the same
+        speakers.
+      </div>
+    );
+  }
+  if (projectors > 1) {
+    return (
+      <div className="w-full max-w-3xl rounded-lg border-2 border-red-400/80 bg-red-500/15 p-3 text-red-100 font-semibold">
+        ⚠ {projectors} projector windows are open. Close all but the one on
+        the TV, or they&rsquo;ll fight over the round.
+      </div>
+    );
+  }
+  return (
+    <div className="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-4 rounded-lg border-2 border-yellow-400/70 bg-yellow-400/10 p-4">
+      <p className="flex-1 text-white/90">
+        <span className="font-bold text-yellow-300">Projector:</span> open it
+        once, drag it to the TV and fullscreen it (F11). Leave it there -- it
+        shows &ldquo;Host is preparing&rdquo; and follows everything you do
+        here.
+      </p>
+      <FloorButton
+        variant="rectangular"
+        className="font-semibold shrink-0"
+        onClick={onOpen}
+      >
+        Open Projector
+      </FloorButton>
+    </div>
+  );
+}
+
+/** Pings the projector every 2s; returns how many distinct ones answered. */
+function useProjectorCount(): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const seen = new Map<string, number>();
+    const inbox = new BroadcastChannel("the-floor-presenter");
+    const outbox = new BroadcastChannel("the-floor-projector");
+    inbox.addEventListener("message", (event) => {
+      if (event.data.type === PRESENTER_MESSAGE_TYPE.PROJECTOR_PONG) {
+        seen.set(event.data.id, Date.now());
+      }
+    });
+    const tick = () => {
+      const cutoff = Date.now() - 5000;
+      for (const [id, at] of seen) if (at < cutoff) seen.delete(id);
+      setCount(seen.size);
+      outbox.postMessage({ type: PROJECTOR_MESSAGE_TYPE.PING });
+    };
+    tick();
+    const interval = setInterval(tick, 2000);
+    return () => {
+      clearInterval(interval);
+      inbox.close();
+      outbox.close();
+    };
+  }, []);
+  return count;
+}
+
+/**
+ * The host's copy of the floor. Clicking a tile does what clicking it on the
+ * projector would: the first click picks the challenger, the next picks one
+ * of their highlighted neighbours and starts the duel.
+ */
+function PresenterFloor({
+  pieces,
+  selected,
+  categoryName,
+  onSelect,
+}: {
+  pieces: FloorData[];
+  selected?: FloorData;
+  categoryName: (id: CategoryId) => string;
+  onSelect: (piece: FloorData) => void;
+}) {
+  const selectedIndex = pieces.findIndex(
+    (p) => p.person === selected?.person && p.category === selected?.category
+  );
+  const neighbours =
+    selectedIndex === -1
+      ? []
+      : getHighlightedFloorPieceCategories(
+          selectedIndex,
+          selected?.person ?? "",
+          pieces
+        ).filter((c) => c !== selected?.category);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-white/80">
+        {selected
+          ? `${selected.person} is challenging -- click a yellow tile to start the duel, or "Go Back to Floor" to cancel.`
+          : "Click a tile to pick the challenger, or use the Randomizer."}
+      </p>
+      <div className="grid grid-cols-4 gap-1">
+        {pieces.map((piece, i) => {
+          const isSelected = i === selectedIndex;
+          const isNeighbour = neighbours.includes(piece.category);
+          const clickable = !selected || isNeighbour;
+          return (
+            <button
+              key={`${piece.category}-${i}`}
+              disabled={!clickable}
+              onClick={() => onSelect(piece)}
+              className={`flex flex-col items-center justify-center min-h-16 p-2 border font-bold transition-colors ${
+                isSelected
+                  ? "bg-blue-100 text-black border-white"
+                  : isNeighbour
+                    ? "bg-blue-400 text-white border-yellow-400 border-2 hover:bg-yellow-400 hover:text-black"
+                    : clickable
+                      ? "text-white border-white/60 hover:bg-white/10"
+                      : "text-white/40 border-white/20 cursor-not-allowed"
+              }`}
+            >
+              <span>{piece.person}</span>
+              <span className="text-xs font-normal opacity-80">
+                {categoryName(piece.category)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /** Live mirror of the projector's clocks for the host. */
@@ -103,7 +261,10 @@ export default function PresenterPage({
   params: Promise<any>;
   searchParams: Promise<any>;
 }) {
-  const [projectorWindow, setProjectorWindow] = useState<Window | null>(null);
+  const [selectedFloorPiece] = useLocalStorage<FloorData | undefined>(
+    "the-floor-selected-floor-piece",
+    undefined
+  );
   const [roundDetails, setRoundDetails] = useState<{
     category: CategoryId;
     challenger: FloorData;
@@ -178,33 +339,54 @@ export default function PresenterPage({
 
   const channel = new BroadcastChannel("the-floor-projector");
 
-  const openProjector = () => {
-    const newWindow = window.open("/projector", "projector", "fullscreen=yes");
-    if (newWindow) {
-      if (projectorWindow) {
-        projectorWindow.close();
-      }
+  // All game sound plays from this window -- see projector/sound-bus.ts.
+  useSoundHost();
+  const projectorCount = useProjectorCount();
 
-      setProjectorWindow(newWindow);
-    }
+  // Song categories: the clip is audible only while someone is guessing it.
+  const songs = useSongPlayer({
+    examples: roundDetails ? examples : [],
+    index: roundDetails?.exampleIndex ?? 0,
+    playing:
+      roundDetails?.currentTurn != null &&
+      roundDetails.roundState === REVEAL_STATE.NOT_REVEALED,
+  });
+  // If this window was reloaded and not clicked yet, the first song can be
+  // refused; the host's next click anywhere (e.g. Start Round) retries it.
+  const unlockSongs = songs.unlock;
+  useEffect(() => {
+    if (!songs.blocked) return;
+    window.addEventListener("pointerdown", unlockSongs, true);
+    window.addEventListener("keydown", unlockSongs, true);
+    return () => {
+      window.removeEventListener("pointerdown", unlockSongs, true);
+      window.removeEventListener("keydown", unlockSongs, true);
+    };
+  }, [songs.blocked, unlockSongs]);
+
+  // The projector is opened once, dragged to the TV and left there; it
+  // follows the game on its own. If one is already answering pings -- even
+  // one opened by hand, which window.open can't find by name -- don't open
+  // another.
+  const openProjector = () => {
+    if (projectorCount > 0) return;
+    window.open("/projector", PROJECTOR_WINDOW_NAME);
   };
 
   const triggerStartDemoRound = () => {
-    const newWindow = window.open(
-      `/demo?category=${encodeURIComponent(demoDetails?.category ?? "")}`,
-      "debug",
-      "fullscreen=yes"
-    );
-
+    channel.postMessage({
+      category: demoDetails?.category,
+      type: PROJECTOR_MESSAGE_TYPE.START_SINGLE_ROUND,
+    });
     setDemoDetails(undefined);
+  };
 
-    if (newWindow) {
-      if (projectorWindow) {
-        projectorWindow.close();
-      }
-
-      setProjectorWindow(newWindow);
-    }
+  const triggerSelectTile = (piece: FloorData) => {
+    channel.postMessage({
+      category: piece.category,
+      person: piece.person,
+      type: PROJECTOR_MESSAGE_TYPE.SELECT_TILE,
+    });
   };
 
   const triggerRandomizer = () => {
@@ -237,6 +419,8 @@ export default function PresenterPage({
     channel.postMessage({ type: PROJECTOR_MESSAGE_TYPE.REVEAL_ROUND });
   };
 
+  const triggerReplaySong = () => songs.replay();
+
   const triggerRestart = () => {
     channel.postMessage({ type: PROJECTOR_MESSAGE_TYPE.RESTART });
   };
@@ -266,6 +450,8 @@ export default function PresenterPage({
           setRoundDetails(undefined);
           setDebugExamples(undefined);
           break;
+        case PRESENTER_MESSAGE_TYPE.PROJECTOR_PONG:
+          break; // counted by useProjectorCount
         default:
           console.warn("Unknown message type", event.data.type);
           break;
@@ -297,6 +483,13 @@ export default function PresenterPage({
           roundDetails.roundState === REVEAL_STATE.REVEALED;
         if (!isDisabled) {
           triggerPassRound();
+        }
+      }
+
+      // "R" restarts the current song preview on the projector
+      if (event.key === "r" || event.key === "R") {
+        if (roundDetails.example && isAudioExample(roundDetails.example)) {
+          triggerReplaySong();
         }
       }
 
@@ -612,7 +805,6 @@ export default function PresenterPage({
                 }
                 setLiveGameDetails(gameDetails);
                 setGameDetails(undefined);
-                openProjector();
               }}
               disabled={gameDetails.data.length === 0}
             >
@@ -636,6 +828,7 @@ export default function PresenterPage({
             Demo Details
           </h3>
           {desktopPlayWarning}
+          <ProjectorHint onOpen={openProjector} projectors={projectorCount} />
           <label className="text-xl font-bold flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center mb-4">
             <span className="glow-text" style={{ color: "#00d4ff" }}>
               Category:
@@ -745,6 +938,19 @@ export default function PresenterPage({
                         [2]
                       </code>
                     </FloorButton>
+                    {roundDetails.example &&
+                      isAudioExample(roundDetails.example) && (
+                        <FloorButton
+                          variant="rectangular"
+                          className="cursor-pointer font-bold text-lg"
+                          onClick={() => triggerReplaySong()}
+                        >
+                          Replay song{" "}
+                          <code className="ml-2 px-2 py-1 bg-black/30 rounded">
+                            [R]
+                          </code>
+                        </FloorButton>
+                      )}
                   </div>
                 </div>
               )}
@@ -762,6 +968,13 @@ export default function PresenterPage({
                 >
                   {roundDetails.example?.name}
                 </span>
+                {roundDetails.example &&
+                  isAudioExample(roundDetails.example) && (
+                    <span className="text-white/70">
+                      {" "}
+                      — {roundDetails.example.artist}
+                    </span>
+                  )}
               </p>
               <p className="text-lg text-white">
                 Example #:{" "}
@@ -881,6 +1094,7 @@ export default function PresenterPage({
             Live Game Details
           </h3>
           {desktopPlayWarning}
+          <ProjectorHint onOpen={openProjector} projectors={projectorCount} />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <FloorButton
               variant="rectangular"
@@ -908,6 +1122,12 @@ export default function PresenterPage({
               End Game
             </FloorButton>
           </div>
+          <PresenterFloor
+            pieces={liveGameDetails.data}
+            selected={selectedFloorPiece}
+            categoryName={(id) => categoryDisplayName(id, communityCategories)}
+            onSelect={triggerSelectTile}
+          />
         </div>
       </FloorPageLayout>
     );
@@ -926,6 +1146,8 @@ export default function PresenterPage({
             Play The Floor at home
           </div>
         </div>
+
+        <ProjectorHint onOpen={openProjector} projectors={projectorCount} />
 
         {/* Main action button */}
         <div className="mt-8">

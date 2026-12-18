@@ -154,3 +154,16 @@ body {
     inset 0 0 10px var(--orange-glow);
   opacity: 0.6;
 }
+
+/* Song categories: the projector's "now playing" bars. */
+@keyframes equalizer {
+  0%, 100% { height: 15%; }
+  25% { height: 90%; }
+  50% { height: 40%; }
+  75% { height: 70%; }
+}
+
+.equalizer-bar {
+  height: 15%;
+  animation: equalizer 0.9s ease-in-out infinite;
+}
