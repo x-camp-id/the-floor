@@ -10,13 +10,14 @@ import {
 import { CategoryId, FLOOR_DATA, FloorData, GameDetails } from "../data";
 import { categoryDisplayName } from "../categories/registry";
 import { WinScreen } from "./win-screen";
+import { HostPreparing } from "./host-preparing";
+import { getHighlightedFloorPieceCategories } from "../../lib/floor";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import classNames from "classnames";
 import { PROJECTOR_MESSAGE_TYPE } from "../presenter/page";
 import Round from "./round";
 import { useLocalStorage } from "usehooks-ts";
 import FloorPageLayout from "../components/FloorPageLayout";
-import FloorButton from "../components/FloorButton";
 
 interface Round {
   category: CategoryId;
@@ -50,6 +51,13 @@ export function Projector() {
   const { categories: communityCategories } = useCommunityCategories(inPlay);
 
   const [isRandomizing, setIsRandomizing] = useState(false);
+  // A practice round started from the presenter, outside any game.
+  const [singleRound, setSingleRound] = useState<CategoryId | null>(null);
+  // Handler for presenter tile clicks, kept in a ref so the channel
+  // subscription below doesn't churn on every render. Assigned further down.
+  const tileHandler = useRef<(person: string, category: CategoryId) => void>(
+    () => {}
+  );
 
   // Ensure we only render after hydration to avoid mismatch
   useEffect(() => {
@@ -137,6 +145,12 @@ export function Projector() {
           break;
         case PROJECTOR_MESSAGE_TYPE.RESTART:
           onRestart();
+          break;
+        case PROJECTOR_MESSAGE_TYPE.SELECT_TILE:
+          tileHandler.current(event.data.person, event.data.category);
+          break;
+        case PROJECTOR_MESSAGE_TYPE.START_SINGLE_ROUND:
+          setSingleRound(event.data.category);
           break;
         default:
           console.warn("Unknown message type", event.data.type);
@@ -243,28 +257,50 @@ export function Projector() {
     [selectedFloorPiece, setSelectedFloorPiece, setRound]
   );
 
+  // Tile clicks from the presenter follow the same rules as clicking a tile
+  // here: first pick a challenger, then only a highlighted neighbour.
+  useEffect(() => {
+    tileHandler.current = (person, category) => {
+      if (isRandomizing || round) return;
+      const piece = gameDetails?.data?.find(
+        (p) => p.person === person && p.category === category
+      );
+      if (!piece) return;
+      if (
+        selectedFloorPiece &&
+        !highlightedFloorPieceCategories.includes(piece.category)
+      )
+        return;
+      onStartRound(piece);
+    };
+  });
+
   const whoIsRemaining = useMemo(
     () =>
       new Set(gameDetails?.data?.map((piece: FloorData) => piece.person) ?? []),
     [gameDetails]
   );
 
-  if (!gameDetails) {
+  if (singleRound) {
+    const player = (person: string): FloorData => ({
+      category: singleRound,
+      hasPlayed: true,
+      isStillInTheGame: true,
+      person,
+    });
     return (
-      <FloorPageLayout>
-        <div className="flex flex-col items-center justify-center h-full text-white text-xl gap-4 font-bold w-full">
-          <p className="text-center">Game not found</p>
-          <p className="text-center">Go back to start a new game</p>
-          <FloorButton
-            variant="rectangular"
-            className="font-semibold"
-            onClick={() => (window.location.href = "/presenter")}
-          >
-            Go Back
-          </FloorButton>
-        </div>
-      </FloorPageLayout>
+      <Round
+        key={singleRound}
+        category={singleRound}
+        challenger={player("Challenger")}
+        defender={player("Defender")}
+        onFinish={() => setSingleRound(null)}
+      />
     );
+  }
+
+  if (!gameDetails) {
+    return <HostPreparing />;
   }
 
   // Don't render until after hydration to avoid mismatch
@@ -375,42 +411,6 @@ function FloorPiece({
     </button>
   );
 }
-
-const getHighlightedFloorPieceCategories = (
-  selectedIndex: number,
-  selectedPerson: string,
-  floorPieces: FloorData[]
-): string[] => {
-  if (selectedIndex === -1) return [];
-
-  const COLS = 4;
-  const adjacentIndices: number[] = [];
-
-  // Above
-  if (selectedIndex >= COLS) {
-    adjacentIndices.push(selectedIndex - COLS);
-  }
-
-  // Below
-  if (selectedIndex < floorPieces.length - COLS) {
-    adjacentIndices.push(selectedIndex + COLS);
-  }
-
-  // Left (check we're not on the left edge)
-  if (selectedIndex % COLS !== 0) {
-    adjacentIndices.push(selectedIndex - 1);
-  }
-
-  // Right (check we're not on the right edge)
-  if (selectedIndex % COLS !== COLS - 1) {
-    adjacentIndices.push(selectedIndex + 1);
-  }
-
-  return adjacentIndices
-    .filter((index) => floorPieces[index]?.person !== selectedPerson)
-    .map((index) => floorPieces[index])
-    .map((piece) => piece?.category);
-};
 
 export default function ProjectorPage({ params }: { params: Promise<any> }) {
   return (
