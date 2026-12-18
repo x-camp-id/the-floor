@@ -6,6 +6,7 @@ import {
   type ImageExample,
   type TextExample,
 } from "../data";
+import { DAILY_ID_PREFIX, dailyIdDate } from "../../lib/dailyMusic";
 
 /**
  * Turning a category key into something the screen can render.
@@ -18,7 +19,7 @@ import {
  * carry a ready-to-use `src`.
  */
 
-export type CategorySource = "curated" | "community";
+export type CategorySource = "curated" | "daily" | "community";
 
 export type ResolvedImageExample = {
   name: string;
@@ -56,11 +57,14 @@ export type ResolvedCategory = {
  * A community category as it travels through the app: already flattened, with
  * absolute image URLs, so it can be dropped into a game and replayed later
  * without another round trip to the API.
+ *
+ * Daily Music sets travel the same way (their ids start with `daily:`), so the
+ * two game windows share one snapshot of the day's songs.
  */
 export type CommunityCategory = {
   id: string;
   name: string;
-  examples: ResolvedImageExample[];
+  examples: ResolvedExample[];
 };
 
 /** Namespaces community keys so they can never collide with a curated name. */
@@ -68,6 +72,31 @@ export const COMMUNITY_ID_PREFIX = "community:";
 
 export const communityCategoryId = (id: string): string =>
   id.startsWith(COMMUNITY_ID_PREFIX) ? id : `${COMMUNITY_ID_PREFIX}${id}`;
+
+export { DAILY_ID_PREFIX };
+
+export const isDailyCategoryId = (id: CategoryId): boolean =>
+  typeof id === "string" && dailyIdDate(id) !== undefined;
+
+/** The key a stored category lives under: daily ids as-is, community prefixed. */
+export const storedCategoryKey = (id: string): string =>
+  isDailyCategoryId(id) ? id : communityCategoryId(id);
+
+/**
+ * The dates of any Daily Music sets among `ids` that this browser doesn't
+ * hold, so they can be fetched again.
+ */
+export const missingDailyDates = (
+  ids: ReadonlyArray<CategoryId | undefined>,
+  stored: Readonly<Record<string, CommunityCategory>>
+): string[] => {
+  const missing = new Set<string>();
+  for (const id of ids) {
+    const date = id ? dailyIdDate(String(id)) : undefined;
+    if (date && !own(stored, String(id))) missing.add(date);
+  }
+  return [...missing];
+};
 
 export const isCommunityCategoryId = (id: CategoryId): boolean =>
   typeof id === "string" && id.startsWith(COMMUNITY_ID_PREFIX);
@@ -197,9 +226,9 @@ export const resolveCuratedCategory = (id: Category): ResolvedCategory => {
 export const resolveCommunityCategory = (
   category: CommunityCategory
 ): ResolvedCategory => ({
-  id: communityCategoryId(category.id),
+  id: storedCategoryKey(category.id),
   name: category.name,
-  source: "community",
+  source: isDailyCategoryId(category.id) ? "daily" : "community",
   examples: category.examples,
 });
 
@@ -228,8 +257,9 @@ export const resolveCategory = (
 };
 
 /**
- * Every category a host can currently assign to a player, curated first and
- * each group alphabetical -- the order the presenter's dropdown shows.
+ * Every category a host can currently assign to a player: curated, then the
+ * Daily Music sets, then community, each group alphabetical -- the order the
+ * presenter's dropdown shows.
  */
 export const listSelectableCategories = (
   community: Readonly<Record<string, CommunityCategory>> = {}
@@ -238,15 +268,21 @@ export const listSelectableCategories = (
     .map((id) => ({ id: id as CategoryId, name: id, source: "curated" as const }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const contributed = Object.values(community)
-    .map((category) => ({
-      id: communityCategoryId(category.id),
-      name: category.name,
-      source: "community" as const,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const stored = Object.values(community).map((category) => ({
+    id: storedCategoryKey(category.id),
+    name: category.name,
+    source: isDailyCategoryId(category.id)
+      ? ("daily" as const)
+      : ("community" as const),
+  }));
+  const byName = (a: { name: string }, b: { name: string }) =>
+    a.name.localeCompare(b.name);
 
-  return [...curated, ...contributed];
+  return [
+    ...curated,
+    ...stored.filter((c) => c.source === "daily").sort(byName),
+    ...stored.filter((c) => c.source === "community").sort(byName),
+  ];
 };
 
 /**

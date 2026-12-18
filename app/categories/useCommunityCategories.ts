@@ -5,9 +5,13 @@ import { useLocalStorage } from "usehooks-ts";
 
 import { getCategory } from "@/app/community/api";
 import type { CategoryId } from "../data";
+import { jakartaDate } from "@/lib/dailyMusic";
 import {
   communityCategoryId,
+  isDailyCategoryId,
   missingCommunityIds,
+  missingDailyDates,
+  storedCategoryKey,
   toCommunityCategory,
   type CommunityCategory,
 } from "./registry";
@@ -48,6 +52,27 @@ const fetchCommunityCategory = (id: string): Promise<CommunityCategory | null> =
   return request;
 };
 
+/** One request per day per window, same as the community lookups above. */
+const dailyInFlight = new Map<string, Promise<CommunityCategory[] | null>>();
+
+const fetchDailyMusic = (date: string): Promise<CommunityCategory[] | null> => {
+  const existing = dailyInFlight.get(date);
+  if (existing) return existing;
+
+  const request = fetch(`/api/daily-music/${date}`)
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json() as Promise<{ categories: CommunityCategory[] }>;
+    })
+    .then(({ categories }) => categories)
+    .catch(() => {
+      dailyInFlight.delete(date);
+      return null;
+    });
+  dailyInFlight.set(date, request);
+  return request;
+};
+
 /**
  * `restore` names the categories the caller is about to show. Any community
  * category among them that this browser doesn't hold -- added in another
@@ -76,7 +101,7 @@ export function useCommunityCategories(
     (category: CommunityCategory) => {
       setCategories((previous) => ({
         ...previous,
-        [communityCategoryId(category.id)]: category,
+        [storedCategoryKey(category.id)]: category,
       }));
     },
     [setCategories]
@@ -85,7 +110,7 @@ export function useCommunityCategories(
   const removeCategory = useCallback(
     (id: string) => {
       setCategories((previous) => {
-        const key = communityCategoryId(id);
+        const key = storedCategoryKey(id);
         if (!(key in previous)) return previous;
 
         const next = { ...previous };
@@ -124,14 +149,64 @@ export function useCommunityCategories(
     };
   }, [missingKey, addCategory]);
 
+  // Daily Music: today's three sets, plus the days of any set a saved game
+  // still names. A set already held is never overwritten -- both windows must
+  // keep playing the same songs even if the chart moved since -- and sets from
+  // other days are dropped once nothing in play uses them.
+  const restoreKey = restore.filter(Boolean).join("\n");
+  const missingDaily = useMemo(
+    () => (ready ? missingDailyDates(restore, categories) : []),
+    [ready, restore, categories]
+  );
+  const today = ready ? jakartaDate() : "";
+  const dailyKey = [today, ...missingDaily].filter(Boolean).join(",");
+
+  useEffect(() => {
+    if (!dailyKey) return;
+
+    let cancelled = false;
+    const keep = new Set(restoreKey.split("\n"));
+    const dates = [...new Set(dailyKey.split(","))];
+    for (const date of dates) {
+      void fetchDailyMusic(date).then((sets) => {
+        if (cancelled) return;
+        if (!sets) {
+          setFailed((previous) => new Set(previous).add(date));
+          return;
+        }
+        setCategories((previous) => {
+          const next: Record<string, CommunityCategory> = {};
+          for (const [key, category] of Object.entries(previous)) {
+            const stale =
+              isDailyCategoryId(key) && !dates.some((d) => key.startsWith(`daily:${d}:`));
+            if (!stale || keep.has(key)) next[key] = category;
+          }
+          for (const set of sets) next[set.id] ??= set;
+          return next;
+        });
+      });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dailyKey, restoreKey, setCategories]);
+
   const restoring = useMemo(
     () =>
-      new Set(
-        missing
+      new Set([
+        ...missing
           .filter((id) => !failed.has(id))
-          .map((id) => communityCategoryId(id))
-      ),
-    [missing, failed]
+          .map((id) => communityCategoryId(id)),
+        ...restore.filter(
+          (id): id is string =>
+            !!id &&
+            isDailyCategoryId(id) &&
+            !(id in categories) &&
+            !failed.has(String(id).split(":")[1])
+        ),
+      ]),
+    [missing, failed, restore, categories]
   );
 
   return { categories, ready, restoring, addCategory, removeCategory };
