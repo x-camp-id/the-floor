@@ -3,13 +3,18 @@
 import classNames from "classnames";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CategoryId, FloorData } from "../data";
-import { resolveCategory, type ResolvedExample } from "../categories/registry";
+import {
+  isAudioExample,
+  resolveCategory,
+  type ResolvedAudioExample,
+  type ResolvedExample,
+} from "../categories/registry";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import {
   PRESENTER_MESSAGE_TYPE,
   PROJECTOR_MESSAGE_TYPE,
 } from "../presenter/page";
-import { useSound } from "../hooks/useSound";
+import { emitSound } from "./sound-bus";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { RoundView } from "./round-view";
 import { seededShuffle } from "../../lib/shuffle";
@@ -85,7 +90,6 @@ export default function Round({
     }
     return presenterChannelRef.current;
   }, []);
-  const { playSound, preloadSounds } = useSound();
 
   const [selectedExampleIndex, setSelectedExampleIndex] = useState(0);
 
@@ -114,6 +118,12 @@ export default function Round({
     () => seededShuffle(rawExamples, shuffleSeed),
     [rawExamples, shuffleSeed]
   );
+
+  // Song categories: the clip is audible only while someone is guessing it.
+  // The presenter plays it (see sound-bus.ts); this just drives the
+  // equalizer animation on screen.
+  const songPlaying =
+    currentTurn != null && revealExampleName === REVEAL_STATE.NOT_REVEALED;
 
   useEffect(() => {
     revealExampleNameRef.current = revealExampleName;
@@ -186,9 +196,9 @@ export default function Round({
     }
 
     setRevealExampleName(REVEAL_STATE.PASSED);
-    playSound("incorrect-buzz");
+    emitSound("incorrect-buzz");
     await onNext(3000);
-  }, [onNext, playSound, revealExampleName]);
+  }, [onNext, revealExampleName]);
 
   const onReveal = useCallback(async () => {
     if (revealExampleName !== REVEAL_STATE.NOT_REVEALED) {
@@ -196,10 +206,10 @@ export default function Round({
     }
 
     setRevealExampleName(REVEAL_STATE.REVEALED);
-    playSound("correct-ding");
+    emitSound("correct-ding");
     await onNext();
     setCurrentTurn(currentTurn === "challenger" ? "defender" : "challenger");
-  }, [currentTurn, onNext, playSound, revealExampleName]);
+  }, [currentTurn, onNext, revealExampleName]);
 
   // "GET READY!" -> category card -> 3-2-1.
   useEffect(() => {
@@ -211,10 +221,10 @@ export default function Round({
       }
       setIntro(null);
       setCountdown(3);
-      playSound("countdown");
+      emitSound("countdown");
     }, INTRO_MS[intro]);
     return () => clearTimeout(timer);
-  }, [intro, playSound]);
+  }, [intro]);
 
   useEffect(() => {
     if (countdown === null) {
@@ -277,10 +287,10 @@ export default function Round({
 
   // The handlers change identity on every example, but the subscription must
   // not: it is held in a ref so the effect below can run exactly once.
-  const handlers = useRef({ onRoundFinish, onPass, onReveal, playSound });
+  const handlers = useRef({ onPass, onReveal, onRoundFinish });
   useEffect(() => {
-    handlers.current = { onRoundFinish, onPass, onReveal, playSound };
-  }, [onRoundFinish, onPass, onReveal, playSound]);
+    handlers.current = { onPass, onReveal, onRoundFinish };
+  }, [onRoundFinish, onPass, onReveal]);
 
   useEffect(() => {
     // This previously returned its cleanup from inside the message listener
@@ -305,6 +315,10 @@ export default function Round({
         case PROJECTOR_MESSAGE_TYPE.REVEAL_ROUND:
           handlers.current.onReveal();
           break;
+        case PROJECTOR_MESSAGE_TYPE.PING:
+        case PROJECTOR_MESSAGE_TYPE.REPLAY_SONG:
+          // Handled by the projector page / the presenter's song player.
+          break;
         default:
           console.warn("Unknown message type", event.data.type);
           break;
@@ -319,9 +333,6 @@ export default function Round({
     };
   }, []);
 
-  useEffect(() => {
-    preloadSounds();
-  }, [preloadSounds]);
 
   useEffect(() => {
     const example = examples[selectedExampleIndex];
@@ -390,12 +401,14 @@ export default function Round({
 
   if (currentTurn == null && intro !== null) {
     return (
-      <RoundIntro
-        stage={intro}
-        categoryName={resolved?.name ?? String(category)}
-        challengerName={challenger.person}
-        defenderName={defender.person}
-      />
+      <>
+        <RoundIntro
+          stage={intro}
+          categoryName={resolved?.name ?? String(category)}
+          challengerName={challenger.person}
+          defenderName={defender.person}
+        />
+      </>
     );
   }
 
@@ -410,6 +423,9 @@ export default function Round({
       </FloorPageLayout>
     );
   }
+
+  const current = examples[selectedExampleIndex];
+  const answerRevealed = revealExampleName !== REVEAL_STATE.NOT_REVEALED;
 
   // Same rule as onRoundFinish: more time left wins, a tie goes to the defender.
   const challengerWins = challengerTimeLeft > defenderTimeLeft;
@@ -426,6 +442,8 @@ export default function Round({
         <RoundDisplay
           examples={examples}
           selectedExampleIndex={selectedExampleIndex}
+          hideAnswer={!answerRevealed}
+          playing={songPlaying}
         />
       }
       challengerName={challenger.person}
@@ -435,8 +453,10 @@ export default function Round({
       maxTime={ROUND_SECONDS}
       currentTurn={currentTurn}
       answer={
-        revealExampleName !== REVEAL_STATE.NOT_REVEALED
-          ? examples[selectedExampleIndex]?.name || ""
+        answerRevealed && current
+          ? isAudioExample(current)
+            ? `${current.name} — ${current.artist}`
+            : current.name
           : ""
       }
       isBad={isBad}
@@ -446,17 +466,39 @@ export default function Round({
   );
 }
 
+/**
+ * Shown over the projector until someone clicks it. Browsers only let a page
+ * play sound after a click *in that page*, and nobody clicks the projector.
+ */
 export function RoundDisplay({
   examples,
   selectedExampleIndex,
+  hideAnswer = false,
+  playing = false,
 }: {
   examples: ResolvedExample[];
   selectedExampleIndex: number;
+  /**
+   * Song categories show the cover and title, which give the answer away.
+   * The projector hides them until the answer is called; the presenter
+   * always sees them.
+   */
+  hideAnswer?: boolean;
+  /** Animates the equalizer while a song is audible. */
+  playing?: boolean;
 }) {
+  const current = examples[selectedExampleIndex];
+  if (current && isAudioExample(current)) {
+    return (
+      <SongDisplay example={current} hideAnswer={hideAnswer} playing={playing} />
+    );
+  }
+
   return (
     <div className="relative w-full h-full flex items-center justify-center">
       {examples.map((example, index) => {
         const isSelected = index === selectedExampleIndex;
+        if (isAudioExample(example)) return null;
         if ("text" in example) {
           return (
             <p
@@ -500,6 +542,57 @@ export function RoundDisplay({
           />
         );
       })}
+    </div>
+  );
+}
+
+const EQUALIZER_BARS = 9;
+
+function SongDisplay({
+  example,
+  hideAnswer,
+  playing,
+}: {
+  example: ResolvedAudioExample;
+  hideAnswer: boolean;
+  playing: boolean;
+}) {
+  if (!hideAnswer) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-6 text-black">
+        {example.audio.artworkUrl && (
+          <img
+            src={example.audio.artworkUrl}
+            alt=""
+            className="min-h-0 flex-1 aspect-square object-contain rounded-xl shadow-2xl"
+          />
+        )}
+        <div className="text-center">
+          <p className="text-6xl font-black">{example.name}</p>
+          <p className="text-3xl font-semibold text-black/60">
+            {example.artist}
+          </p>
+        </div>
+        <p className="text-xs text-black/40">Preview courtesy of Apple Music</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-10 text-black">
+      <div className="flex h-56 items-end gap-3" aria-hidden>
+        {Array.from({ length: EQUALIZER_BARS }, (_, i) => (
+          <span
+            key={i}
+            className="equalizer-bar w-8 rounded-t-lg bg-gradient-to-t from-[#ff6b35] to-[#00d4ff]"
+            style={{
+              animationDelay: `${(i * 137) % 600}ms`,
+              animationPlayState: playing ? "running" : "paused",
+            }}
+          />
+        ))}
+      </div>
+      <p className="text-7xl font-black">♪ Tebak lagunya! ♪</p>
     </div>
   );
 }

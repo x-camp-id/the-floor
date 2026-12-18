@@ -1,7 +1,7 @@
 "use client";
 import confetti from "canvas-confetti";
 import { useEffect } from "react";
-import { playFanfare } from "./sfx";
+import { emitSound } from "./sound-bus";
 
 const ROLE_COLOR = { challenger: "#ff6b35", defender: "#00d4ff" };
 
@@ -31,7 +31,7 @@ export function WinPopup({
   const color = ROLE_COLOR[winnerRole];
 
   useEffect(() => {
-    playFanfare();
+    emitSound("fanfare");
     confetti({ origin: { y: 0.6 }, particleCount: 200, spread: 360, startVelocity: 45 });
     const left = setTimeout(
       () => confetti({ angle: 60, origin: { x: 0, y: 0.8 }, particleCount: 80, spread: 70 }),

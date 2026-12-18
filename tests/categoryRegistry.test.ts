@@ -5,6 +5,7 @@ import {
   categoryDisplayName,
   curatedImageSrc,
   communityCategoryId,
+  isAudioExample,
   isCommunityCategoryId,
   isCuratedCategoryId,
   isImageExample,
@@ -261,4 +262,27 @@ describe("restoring community categories", () => {
       })?.name
     ).toBe("Candy");
   });
+});
+
+describe("song categories", () => {
+  it.each([
+    "Tebak Lagu",
+    "Top Hits All Time",
+    "Top 50 Global Hits",
+    "X-BLEND #10",
+  ])(
+    "%s resolves to audio examples with a playable preview",
+    (id) => {
+      const resolved = resolveCategory(id);
+      expect(resolved?.examples.length).toBeGreaterThan(0);
+      for (const example of resolved?.examples ?? []) {
+        expect(isAudioExample(example)).toBe(true);
+        expect(isImageExample(example)).toBe(false);
+        expect(isTextExample(example)).toBe(false);
+        if (!isAudioExample(example)) continue;
+        expect(example.artist.trim()).not.toBe("");
+        expect(example.audio.previewUrl).toMatch(/^https:\/\//);
+      }
+    }
+  );
 });

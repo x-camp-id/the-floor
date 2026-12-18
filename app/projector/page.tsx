@@ -14,7 +14,10 @@ import { HostPreparing } from "./host-preparing";
 import { getHighlightedFloorPieceCategories } from "../../lib/floor";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import classNames from "classnames";
-import { PROJECTOR_MESSAGE_TYPE } from "../presenter/page";
+import {
+  PRESENTER_MESSAGE_TYPE,
+  PROJECTOR_MESSAGE_TYPE,
+} from "../presenter/page";
 import Round from "./round";
 import { useLocalStorage } from "usehooks-ts";
 import FloorPageLayout from "../components/FloorPageLayout";
@@ -24,6 +27,10 @@ interface Round {
   challenger: FloorData;
   defender: FloorData;
 }
+
+/** Identifies this projector window in PINGs, so the presenter can tell
+ * when more than one is open. */
+const projectorId = Math.random().toString(36).slice(2);
 
 export function Projector() {
   const [mounted, setMounted] = useState(false);
@@ -152,6 +159,15 @@ export function Projector() {
         case PROJECTOR_MESSAGE_TYPE.START_SINGLE_ROUND:
           setSingleRound(event.data.category);
           break;
+        case PROJECTOR_MESSAGE_TYPE.PING: {
+          const reply = new BroadcastChannel("the-floor-presenter");
+          reply.postMessage({
+            id: projectorId,
+            type: PRESENTER_MESSAGE_TYPE.PROJECTOR_PONG,
+          });
+          reply.close();
+          break;
+        }
         default:
           console.warn("Unknown message type", event.data.type);
           break;

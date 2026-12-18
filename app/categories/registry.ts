@@ -2,6 +2,7 @@ import {
   CATEGORY_METADATA,
   type Category,
   type CategoryId,
+  type AudioExample,
   type ImageExample,
   type TextExample,
 } from "../data";
@@ -31,7 +32,17 @@ export type ResolvedTextExample = {
   text: string;
 };
 
-export type ResolvedExample = ResolvedImageExample | ResolvedTextExample;
+export type ResolvedAudioExample = {
+  name: string;
+  alternatives: string[];
+  artist: string;
+  audio: AudioExample["audio"];
+};
+
+export type ResolvedExample =
+  | ResolvedImageExample
+  | ResolvedTextExample
+  | ResolvedAudioExample;
 
 export type ResolvedCategory = {
   id: CategoryId;
@@ -130,6 +141,10 @@ export const isTextExample = (
   example: ResolvedExample
 ): example is ResolvedTextExample => "text" in example;
 
+export const isAudioExample = (
+  example: ResolvedExample
+): example is ResolvedAudioExample => "audio" in example;
+
 /**
  * The URL of a curated image. Production builds serve public/images from R2
  * (see next.config.ts); everywhere else the base is empty and the path is
@@ -140,8 +155,17 @@ export const curatedImageSrc = (folder: string, image: string): string =>
 
 const resolveCuratedExample = (
   folder: string,
-  example: ImageExample | TextExample
+  example: ImageExample | TextExample | AudioExample
 ): ResolvedExample => {
+  if ("audio" in example) {
+    return {
+      name: example.name,
+      alternatives: example.alternatives,
+      artist: example.artist,
+      audio: example.audio,
+    };
+  }
+
   if ("text" in example) {
     return {
       name: example.name,
@@ -164,7 +188,7 @@ export const resolveCuratedCategory = (id: Category): ResolvedCategory => {
     id,
     name: meta.name,
     source: "curated",
-    examples: (meta.examples as Array<ImageExample | TextExample>).map(
+    examples: (meta.examples as Array<ImageExample | TextExample | AudioExample>).map(
       (example) => resolveCuratedExample(meta.folder, example)
     ),
   };

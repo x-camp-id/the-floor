@@ -135,6 +135,34 @@ export default function CategoriesPage() {
                         )} */}
                       </div>
                     </div>
+                  ) : "audio" in item ? (
+                    <div className="flex flex-col gap-3">
+                      <div className="bg-gray-800 rounded-md overflow-hidden flex items-center justify-center min-h-[200px]">
+                        {item.audio.artworkUrl && (
+                          <img
+                            src={item.audio.artworkUrl}
+                            alt={item.name}
+                            className="max-w-full max-h-[200px] object-contain"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-1 text-center">
+                        <p className="w-full font-white font-bold text-2xl">
+                          {item.name}
+                        </p>
+                        <p className="text-white/60">{item.artist}</p>
+                      </div>
+                      {/* preload="none": a 50-song category shouldn't
+                          download 25 MB just to be browsed. */}
+                      <audio
+                        controls
+                        preload="none"
+                        src={item.audio.previewUrl}
+                        className="w-full"
+                      />
+                    </div>
                   ) : null}
                 </div>
               );

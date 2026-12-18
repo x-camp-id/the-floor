@@ -276,6 +276,10 @@ export type Category =
   | "Apps"
   | "Pool Equipment"
   | "Video Games"
+  | "Tebak Lagu"
+  | "Top Hits All Time"
+  | "Top 50 Global Hits"
+  | "X-BLEND #10"
   ;
 
 /**
@@ -982,10 +986,1859 @@ export type TextExample = {
   alternatives: string[];
 };
 
+/**
+ * A song to guess from a 30-second preview. `name` is the answer; whether the
+ * artist also counts is up to whoever writes the category -- put it in
+ * `alternatives` if it should.
+ *
+ * Previews come from the iTunes Search API. `itunesId` is the durable
+ * reference: preview URLs are stable in practice but not guaranteed, and the
+ * id is enough to look a fresh one up.
+ */
+export type AudioExample = {
+  name: string;
+  artist: string;
+  audio: {
+    itunesId: number;
+    previewUrl: string;
+    artworkUrl?: string;
+    /** Seconds into the preview to start from, to skip a quiet intro. */
+    start?: number;
+  };
+  alternatives: string[];
+};
+
 type CategoryMetadata = {
   name: string;
   folder: string;
-  examples: ImageExample[] | TextExample[];
+  examples: ImageExample[] | TextExample[] | AudioExample[];
+};
+
+/**
+ * Built from the artists in a group Spotify Blend: one or two well-known songs
+ * per artist rather than the Blend's exact tracklist, so the room has a fair
+ * shot at each one.
+ */
+const XBlend10Category: CategoryMetadata = {
+  name: "X-BLEND #10",
+  folder: "x-blend-10",
+  examples: [
+    {
+      name: "Cobra",
+      artist: "Geese",
+      audio: {
+        itunesId: 1818548783,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/7a/68/877a68c8-41e7-bafb-451e-fb84456c75ea/mzaf_3789148779264821860.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0b/b8/f1/0bb8f1d7-1df0-20c0-9539-51d08058eeb1/5400863191436_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Sultans of Swing",
+      artist: "Dire Straits",
+      audio: {
+        itunesId: 1440801919,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/97/ac/b697ac92-6cf1-19a4-803c-efe05b04dcd9/mzaf_3948405866313408921.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/67/6d/fb/676dfbc7-b763-582b-f60b-dab170b3c75e/06UMGIM60282.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Here I Go Again",
+      artist: "Whitesnake",
+      audio: {
+        itunesId: 1862650143,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d3/f7/d0/d3f7d036-6f8e-7f78-6354-572d3d0c23b6/mzaf_7573213827959394846.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/30/5f/79305ffb-2537-9cbf-e3ad-bbaaa9ab104f/24CRGIM42884.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Is This Love",
+      artist: "Whitesnake",
+      audio: {
+        itunesId: 1862662879,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/cd/52/c3cd52f4-aad6-ae02-5908-e2b086ad28fb/mzaf_8897491195077312704.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b0/67/dd/b067dd4b-7aca-9538-5034-62bafa832300/24CRGIM47909.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Just Give Me a Reason",
+      artist: "P!nk ft. Nate Ruess",
+      audio: {
+        itunesId: 576949282,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/4b/b3/a24bb325-783e-2875-9890-0c875c00376d/mzaf_5446855652237803273.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/de/d4/f4/ded4f4be-a037-557e-e2ac-866455e6b268/886443736474.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "So What",
+      artist: "P!nk",
+      audio: {
+        itunesId: 458933328,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c4/60/cc/c460cc1d-1629-a6ca-b10c-75c73495d5b9/mzaf_799448943451194083.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/0d/6d/9c/mzi.igvsackv.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "good 4 u",
+      artist: "Olivia Rodrigo",
+      audio: {
+        itunesId: 1560735856,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/eb/3a/a4eb3aeb-eb1f-c382-0aec-ff4eafc34e9e/mzaf_238907262667616343.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/02/ed/8c/02ed8cab-c089-2fdd-7ce6-ab334a9a4e19/21UMGIM26093.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Good for You"],
+    },
+    {
+      name: "vampire",
+      artist: "Olivia Rodrigo",
+      audio: {
+        itunesId: 1694768031,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/2f/a6/702fa6b5-946c-7a8e-2dba-03de25c732d3/mzaf_12764345117177639836.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9e/0d/17/9e0d17e0-c068-fbd9-fd85-610cc87c86aa/23UMGIM71511.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Do I Wanna Know?",
+      artist: "Arctic Monkeys",
+      audio: {
+        itunesId: 663097965,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/71/cb/ba/71cbbaa1-016b-0e73-dfc2-9f4ede9ddfc0/mzaf_16266777024198047150.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/9c/b5/699cb5d6-115c-ff73-9d26-e57ea4350d72/887828031795.png/600x600bb.jpg",
+      },
+      alternatives: ["Do I Want to Know"],
+    },
+    {
+      name: "505",
+      artist: "Arctic Monkeys",
+      audio: {
+        itunesId: 251127052,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/69/9b/e5699b1f-19bb-1e1b-ccd7-f8e5113edd5a/mzaf_11259426210084492241.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1f/46/84/1f468438-c8ff-6c7c-d790-7d9ad31a55b6/dj.ofwxjvjm.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Five Oh Five"],
+    },
+    {
+      name: "Welcome to the Black Parade",
+      artist: "My Chemical Romance",
+      audio: {
+        itunesId: 355446165,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ba/83/92/ba8392e0-889c-dddc-54a5-4ec31dbcf1e4/mzaf_9444494276917268409.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c8/77/b6/c877b67f-969d-2ce2-5e4f-77a13595ba26/mzi.rksqjkbb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["The Black Parade"],
+    },
+    {
+      name: "So Sick",
+      artist: "Ne-Yo",
+      audio: {
+        itunesId: 1440783502,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/c4/f6/49c4f6d2-dd60-d191-dfc9-e9e35c53fbbe/mzaf_9590657713580154224.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/37/c5/f137c5cc-c6c0-cdf3-909f-6800c3e4e31c/06UMGIM17731.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Yomigaeri",
+      artist: "OddRe:",
+      audio: {
+        itunesId: 6794985302,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/2c/e7/f32ce7bb-8227-3d4e-ef30-53632812bbbc/mzaf_9094937201386834227.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ea/e4/72/eae4722e-d364-9ee8-0f7c-178d5c381fb5/28326.jpg/600x600bb.jpg",
+      },
+      alternatives: ["黄泉還"],
+    },
+    {
+      name: "The Hand",
+      artist: "Annabelle Dinda",
+      audio: {
+        itunesId: 1872197992,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b4/04/54/b40454b9-e3a4-d181-6701-f4ebfb4abb27/mzaf_13073236601971138277.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/b6/12/dab612ed-726a-5377-daba-08256102c70c/820200014689.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "7 rings",
+      artist: "Ariana Grande",
+      audio: {
+        itunesId: 1450334168,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/c8/f3/d5c8f31b-1c8f-93ed-e78b-8c0bce3e8b66/mzaf_14456154925680073521.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/69/07/bb6907de-8ad4-970b-3311-121320e1bf9c/19UMGIM03691.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Seven Rings"],
+    },
+    {
+      name: "thank u, next",
+      artist: "Ariana Grande",
+      audio: {
+        itunesId: 1450334169,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/96/16/8996169e-2309-a298-f6f0-e7c52fe8e176/mzaf_590631660224715451.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/69/07/bb6907de-8ad4-970b-3311-121320e1bf9c/19UMGIM03691.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Thank You Next"],
+    },
+    {
+      name: "Lilith",
+      artist: "Saint Avangeline",
+      audio: {
+        itunesId: 1760057086,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/40/b7/5b40b744-accb-f5c1-5265-e489befee38b/mzaf_13857984546130334734.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d8/43/eb/d843eb9d-b64b-8f67-eec3-a60d32f173c9/345015.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Januari",
+      artist: "Glenn Fredly",
+      audio: {
+        itunesId: 326412687,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ef/d8/8f/efd88fba-76c6-5c78-e78e-7852446ccef9/mzaf_14465279309966102367.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/f9/7f/27/mzi.plwnjxix.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Last Nite",
+      artist: "The Strokes",
+      audio: {
+        itunesId: 269080590,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/44/71/54447120-b23c-5e9b-197b-9a7fe39441bf/mzaf_7501543230215004927.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cf/18/7b/cf187bcd-029d-5167-bab6-87219f32d95a/078636804521.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Last Night"],
+    },
+    {
+      name: "Reptilia",
+      artist: "The Strokes",
+      audio: {
+        itunesId: 302987569,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/82/1c/f2/821cf232-955e-ace3-b24e-9e944f0d000b/mzaf_13672834633152538860.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f7/e9/2a/f7e92a48-0e20-8286-bbbf-80bd85fbb1af/mzi.gcledsjj.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Unmei no Kimi",
+      artist: "Mega Shinnosuke",
+      audio: {
+        itunesId: 6783704602,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/83/a5/31/83a53135-ccfd-5461-b6e6-0a797d0baccb/mzaf_1960471568513967421.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/61/6e/a3616ef1-39dd-326e-7715-569ab8e51138/26UMGIM70378.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["運命の君"],
+    },
+    {
+      name: "Chest Pain (I Love)",
+      artist: "Malcolm Todd",
+      audio: {
+        itunesId: 1782985658,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/db/62/3b/db623b7b-603a-3c32-d6f5-6f983a3d0e67/mzaf_1822567961644776851.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/63/2b/b7/632bb74c-3ffc-a28c-a4d8-808596535936/196872707434.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Chest Pain"],
+    },
+    {
+      name: "Yeah!",
+      artist: "Usher ft. Lil Jon & Ludacris",
+      audio: {
+        itunesId: 386153478,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/52/3c/94523c88-f5f9-16f4-dbd7-f284ca168048/mzaf_7184891920196479048.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/02/c6/e1/02c6e1cd-8d57-97b4-6ef1-77d2be004509/mzi.sjrqsmrq.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Yeah"],
+    },
+    {
+      name: "Burn",
+      artist: "Usher",
+      audio: {
+        itunesId: 298474666,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cf/d1/c0/cfd1c0d1-f28c-c26c-e1e2-6d8a52213635/mzaf_13754538703069821582.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/17/04/9d/17049da7-165c-5709-fbbf-82d1146d0dcd/dj.sbmmzrsv.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Purple Rain",
+      artist: "Prince",
+      audio: {
+        itunesId: 1746833484,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/09/30/1109307b-cdbd-20b1-aebc-c39c632a73a4/mzaf_11384520489297938238.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/00/17/f2/0017f24f-e580-b77a-71a8-1bc7b75881bf/603497822065.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Kiss",
+      artist: "Prince",
+      audio: {
+        itunesId: 260336471,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/da/48/98/da48985c-a43a-df20-e795-3a9c8dd193bb/mzaf_13129356430453756419.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a7/04/dc/a704dce9-7671-9f42-4584-57bb7f822530/075992539562.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Tears of Gold",
+      artist: "Faouzia",
+      audio: {
+        itunesId: 6846210107,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/84/d7/89/84d7899b-666c-b84e-6a78-44d296587e64/mzaf_2737439472025419846.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d0/27/89/d02789ce-3bf8-ef9e-48d6-ba88cefe5705/603497797479.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Girl I'm Gonna Miss You",
+      artist: "Milli Vanilli",
+      audio: {
+        itunesId: 675787338,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/99/fc/2d/99fc2dcd-e69c-996f-f6a5-f75dccc0da23/mzaf_18000347188296040485.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/9a/0f/b6/9a0fb6ca-9054-54fb-405c-aab4fc36668a/886444048699.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Jikalau Kau Cinta",
+      artist: "Judika",
+      audio: {
+        itunesId: 1223145657,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/94/48/78/9448780e-c3ec-4394-d713-eac26badb6c0/mzaf_17309198304199310300.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music111/v4/d2/70/5d/d2705d15-5a59-a86c-acec-41bcac7fc086/886446418230.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "dizzy",
+      artist: "no na",
+      audio: {
+        itunesId: 6794467572,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/d9/ce/d2d9ce6e-9ce8-d687-93e5-8d946997fdf6/mzaf_12863030444188198880.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/01/c0/5e/01c05e0f-37a6-4b5f-cb64-d58a35b6ede0/885288148497.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Monokrom",
+      artist: "Tulus",
+      audio: {
+        itunesId: 1137907946,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/7b/00/f07b00d4-cea0-79f0-3062-7e2b2d2d274a/mzaf_7698224852945153762.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music18/v4/d1/8f/41/d18f41cf-45e4-39f4-4d10-0a0af01f7eb7/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Poppies Lane Memory",
+      artist: "Slank",
+      audio: {
+        itunesId: 1550371935,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/7f/04/fd7f0426-8d2f-3d2c-e7e8-7fa4edc21dd6/mzaf_6398847935534316761.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c8/21/e3/c821e36a-11cb-a7f2-8764-6d4dc93e9e8f/190295109363.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Eiyuu",
+      artist: "doa",
+      audio: {
+        itunesId: 74567253,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/98/5b/85/985b8583-621c-c178-f9a9-5d2488a6a530/mzaf_13508839012597488308.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/89/5f/7b/895f7bcd-2144-78b5-71c4-58729267ef3e/GZCA-5063.jpg/600x600bb.jpg",
+      },
+      alternatives: ["英雄"],
+    },
+    {
+      name: "Lantas",
+      artist: "Juicy Luicy",
+      audio: {
+        itunesId: 1535258893,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/b6/1a/a8b61ab7-c3ce-332d-4d27-20fde6419db4/mzaf_2817870467183782399.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/50/d8/9c/50d89c7d-3083-cbfa-6b4b-f783c9556d7d/192641578595_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Now I Know",
+      artist: "Kaleb J",
+      audio: {
+        itunesId: 1556201794,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/6d/58/746d5847-8951-7f9c-9c60-5297bf9fbd6d/mzaf_6778382365731217140.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/37/20/05/37200591-8bef-b39b-73b5-6fd998329c79/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "In Waves",
+      artist: "Trivium",
+      audio: {
+        itunesId: 446308614,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/6d/cd/f66dcdba-6e8a-8727-4e17-e98cfeb0c1ef/mzaf_284052389565599498.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f4/ca/ee/f4caee15-b544-9a61-c7b0-6db9bc9ecbb2/mzi.coziwuod.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Yang Terdalam",
+      artist: "NOAH",
+      audio: {
+        itunesId: 1775178094,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/32/5c/f6/325cf6fc-3797-2404-b093-a423e3b38cdb/mzaf_5830570881659468867.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/cc/93/ebcc932b-d78c-b648-57a3-39accc9897d8/24UMGIM29218.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "I Really Want to Stay at Your House",
+      artist: "Rosa Walton & Hallie Coggins",
+      audio: {
+        itunesId: 1540793097,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/41/34/56/4134564c-7b29-3107-55d8-9efe67b3d305/mzaf_6935030530292179362.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/1b/41/2b/1b412bef-ba81-3173-6d26-41128c0f366c/780163581720.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Cyberpunk"],
+    },
+    {
+      name: "Roar",
+      artist: "Katy Perry",
+      audio: {
+        itunesId: 1440818897,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/a8/76/21a87607-1fe3-2bd2-753c-0b4b73c22b90/mzaf_9666996724668759977.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/36/21/81/36218129-51b4-df22-cafb-8e9503b53147/13UAAIM70445.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Dark Horse",
+      artist: "Katy Perry ft. Juicy J",
+      audio: {
+        itunesId: 1440871474,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/40/e3/1b/40e31b6c-cd87-65f2-1e3b-1e3b3e309cee/mzaf_13817266177057732407.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/b4/d0/9a/b4d09a1e-c7f1-de72-bab3-ff2b2be3981b/13UAAIM70445.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Gnarly",
+      artist: "KATSEYE",
+      audio: {
+        itunesId: 1809020562,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/98/48/2a/98482a09-b6ca-f9cc-6f16-c8c2233cf993/mzaf_4773073689278435283.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e3/1c/8f/e31c8fb1-3450-1959-412d-7874e4465c6c/25UMGIM37397.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Main Hati",
+      artist: "Andra and The Backbone",
+      audio: {
+        itunesId: 1566327371,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/56/b3/45/56b3457d-289a-2c06-7322-8caeb2579e03/mzaf_17914744465497219111.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f3/86/8f/f3868f33-2179-fdcd-4925-6349bf02f91c/190296749278.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Baby",
+      artist: "Justin Bieber ft. Ludacris",
+      audio: {
+        itunesId: 1440803930,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/6d/bf/906dbf4c-57dc-ddf3-1607-4cd0ada5604f/mzaf_2089265727851654920.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/79/76/c7/7976c73b-ba8e-c97f-2c49-0a7534b8c580/10UMGIM06203.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "ILYSB",
+      artist: "LANY",
+      audio: {
+        itunesId: 1444896619,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fb/0b/7a/fb0b7a75-51da-2c52-70b1-f4dac35f7f11/mzaf_10756947953334749551.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d6/d8/0f/d6d80fbc-c06b-0e29-8495-529f8ebdcc53/00602547731050.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["I Love You So Bad"],
+    },
+    {
+      name: "Every Summertime",
+      artist: "NIKI",
+      audio: {
+        itunesId: 1580491233,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7d/03/d0/7d03d033-6695-f88e-c1ac-07570b266838/mzaf_17862565613249948966.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/29/27/e8/2927e862-c4cd-98d2-df33-49e44b2598ab/21UMGIM79976.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Strange Is the Song in Our Conversation",
+      artist: "Monkey to Millionaire ft. Marsha Suryawinata",
+      audio: {
+        itunesId: 1701800103,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1c/74/1f/1c741f62-9c44-f28a-41c4-5e42b586d9dc/mzaf_3101548290470761844.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a0/1b/2e/a01b2ebb-87c4-0ea5-2c36-f214c7ec7396/5021732159571.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "YOUTH",
+      artist: "Troye Sivan",
+      audio: {
+        itunesId: 1876132247,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/8e/17/1d8e17fd-f43f-7c98-529d-c66118c4e92e/mzaf_9410604939086109450.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e3/b4/37/e3b437a6-5b47-e024-99a8-d6df655b35b2/26UMGIM16948.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Katakan Saja",
+      artist: "Adikara",
+      audio: {
+        itunesId: 1728798555,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/57/ce/0057cef6-4ea4-3a66-392a-9015533e8066/mzaf_1064248701772965682.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/24/c6/c6/24c6c6a4-0a66-a831-4a9c-5fe6b6a32348/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Rindu Sendiri",
+      artist: "Iqbaal Ramadhan",
+      audio: {
+        itunesId: 1335917971,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b0/1e/ea/b01eea64-ac94-83bd-3bea-0070dc1aa6ab/mzaf_9524198385691278385.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/ea/51/fc/ea51fc55-8a8f-36c8-56a4-95a22c7d77f3/RINDU_SENDIRI_copy.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Dilan 1990"],
+    },
+    {
+      name: "penjaga hati",
+      artist: "Nadhif Basalamah",
+      audio: {
+        itunesId: 1693108606,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e6/ca/05/e6ca05ae-a625-bc25-c579-d85d663a9e32/mzaf_12102823507856840081.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/81/07/bf/8107bf80-0d4e-8f5c-9dfe-544dbf3f2dd9/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+  ],
+};
+
+/**
+ * Fifty songs: Western pop and rock, K-pop, J-pop, and a handful of
+ * Indonesian hits. Korean and Japanese titles are accepted alongside the
+ * romanised ones.
+ */
+const Top50GlobalHitsCategory: CategoryMetadata = {
+  name: "Top 50 Global Hits",
+  folder: "top-50-global-hits",
+  examples: [
+    {
+      name: "Old Town Road",
+      artist: "Lil Nas X",
+      audio: {
+        itunesId: 1456313177,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/47/7d/fd/477dfdf3-9261-cb11-d14f-b7eb454d2c5d/mzaf_4800633009593423692.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/71/3f/d3/713fd3d1-7ffc-ba46-73bf-aa577309ca52/886447622827.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Levitating",
+      artist: "Dua Lipa",
+      audio: {
+        itunesId: 1538003843,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/dc/4d/59dc4dda-93ff-8f1c-c536-f005f6ea6af5/mzaf_3066686759813252385.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Shake It Off",
+      artist: "Taylor Swift",
+      audio: {
+        itunesId: 1445882199,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f7/18/af/f718afd0-1a4f-410d-bafa-809d548edb34/mzaf_10394250021096638941.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/57/5f/fe575f85-b843-e190-b043-2605d5f6ec59/14UMGIM34830.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Happy",
+      artist: "Pharrell Williams",
+      audio: {
+        itunesId: 863835363,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ed/a0/19/eda019cf-2794-66d1-208d-2e2e74c26c3d/mzaf_16469762943852039623.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/76/ff/5e/76ff5ee0-7ab4-2ac2-2598-486a9ccc06e1/886444516877.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Call Me Maybe",
+      artist: "Carly Rae Jepsen",
+      audio: {
+        itunesId: 1444320162,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/ad/d5/00add515-720e-9458-4138-e56fee88cce6/mzaf_7746672648460104523.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/95/7f/3c957f04-11e1-0fb2-5fab-05d36ec288cb/12UMGIM09183.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Counting Stars",
+      artist: "OneRepublic",
+      audio: {
+        itunesId: 1440854049,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b3/44/68/b344687a-7f0c-73eb-fdc8-5518bca1eda7/mzaf_9999058544050658011.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c3/7a/b0/c37ab0a2-f319-cb7c-3790-0e39cd845776/14UMGIM12027.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Poker Face",
+      artist: "Lady Gaga",
+      audio: {
+        itunesId: 1443286882,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/39/9c/27/399c27fd-c9c0-140b-b4b9-d49c84c38dde/mzaf_2602497394807148469.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/99/e6/b1/99e6b1e5-a246-913a-2df6-9f270c2eab10/10UMGIM12390.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Flowers",
+      artist: "Miley Cyrus",
+      audio: {
+        itunesId: 1702906535,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c5/46/32/c546324e-d129-4630-45cd-78092836ce4f/mzaf_14963616412621662357.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c4/40/d8/c440d88a-2bcd-5d10-e814-e482271134f4/196871387361.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Mr. Brightside",
+      artist: "The Killers",
+      audio: {
+        itunesId: 1526194192,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/17/4e/5b174e80-1047-7214-1077-d822ba1f9520/mzaf_5975692497663881329.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/1a/5a/071a5aee-6e42-060c-35b9-6a6e45b9ea59/06UMGIM10441.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Mr Brightside"],
+    },
+    {
+      name: "Seven Nation Army",
+      artist: "The White Stripes",
+      audio: {
+        itunesId: 1533513537,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/2d/58/fe2d587f-6344-3fb3-43f7-d318a6253dcc/mzaf_16825320951570507954.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/07/25/09/0725098a-09f4-f240-e551-94384a590371/886448799009.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Stay With Me",
+      artist: "Sam Smith",
+      audio: {
+        itunesId: 1440814425,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d8/90/ef/d890ef3d-95b8-2224-5ff2-4ed56a359449/mzaf_8285804271834164275.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/80/74/b6/8074b6bc-387f-6cc9-5ede-92b76396ad5f/13UAEIM58958.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "As It Was",
+      artist: "Harry Styles",
+      audio: {
+        itunesId: 1615585008,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/10/16/67101606-3869-ca44-6c03-e13d6322cb51/mzaf_1135399237022217274.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2a/19/fb/2a19fb85-2f70-9e44-f2a9-82abe679b88e/886449990061.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "drivers license",
+      artist: "Olivia Rodrigo",
+      audio: {
+        itunesId: 1560735480,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/62/61/366261be-0996-d73d-de6f-03417867c800/mzaf_8201528327761821135.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/02/ed/8c/02ed8cab-c089-2fdd-7ce6-ab334a9a4e19/21UMGIM26093.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Driver's License"],
+    },
+    {
+      name: "Sorry",
+      artist: "Justin Bieber",
+      audio: {
+        itunesId: 1442692592,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/37/c2/7e/37c27e45-15f2-6794-8787-22b040cf37c9/mzaf_13588208665508255421.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/28/22/dd282288-ad81-63ba-036e-1261596cd9c1/15UMGIM59416.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Firework",
+      artist: "Katy Perry",
+      audio: {
+        itunesId: 716084636,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/01/1d/81/011d81db-504c-9e37-9cf9-310281b9301a/mzaf_7979324432520378010.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/31/57/b3/3157b3d9-6551-e44e-46c0-488686998a05/13UABIM58339.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Somebody That I Used to Know",
+      artist: "Gotye ft. Kimbra",
+      audio: {
+        itunesId: 1440764677,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/5b/1f/315b1f83-77b5-9e43-e00e-8c5601abb59f/mzaf_3167206633193589804.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/3b/cd/e8/3bcde89b-b58c-12b3-2c54-6af84ddfbe8f/11UMGIM40069.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Let It Go",
+      artist: "Idina Menzel",
+      audio: {
+        itunesId: 1440618281,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/43/5f/36/435f3609-ddd5-bc10-3dbb-ddf5872b93ce/mzaf_9461789858996596537.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4c/5d/31/4c5d3166-3a4b-fb3c-473e-1776ff947466/13DMGIM04437.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Frozen"],
+    },
+    {
+      name: "Numb",
+      artist: "Linkin Park",
+      audio: {
+        itunesId: 590423552,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1f/9d/28/1f9d2810-2ac3-efbd-ef02-623691ff9cd2/mzaf_17560018091772095942.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/13/44/05/134405bd-9e27-a678-8953-b5f724201f95/093624948988.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Believer",
+      artist: "Imagine Dragons",
+      audio: {
+        itunesId: 1411628233,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c0/3f/36/c03f367a-b66b-fd0a-a54c-30f8250c4410/mzaf_12768434238801682952.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/7a/b8/117ab805-6811-8929-18b9-0fad7baf0c25/17UMGIM98210.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Cheap Thrills",
+      artist: "Sia ft. Sean Paul",
+      audio: {
+        itunesId: 1082506273,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/f3/f8/86f3f89a-1d64-6178-826e-0f98e813e216/mzaf_15547448419187473148.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1f/60/44/1f604422-0062-b3c6-7e52-867f496619e8/886445739930.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Gangsta's Paradise",
+      artist: "Coolio ft. L.V.",
+      audio: {
+        itunesId: 1604645502,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/8f/60/918f605a-f8a9-e976-f43a-1bb5f0a8199d/mzaf_11718273018999451377.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/92/f7/88/92f7884b-d115-5d5f-1eb5-85128af2d58f/081227882365.png/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Wannabe",
+      artist: "Spice Girls",
+      audio: {
+        itunesId: 1582664367,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/07/de/d907de57-4278-6d01-bf79-12591cbc4b5f/mzaf_17810630535208521925.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/01/05/18/0105189c-9608-fb39-975c-a4dbc066da7e/21UMGIM57237.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Gangnam Style",
+      artist: "PSY",
+      audio: {
+        itunesId: 1452862511,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/57/4f/7e574f27-ea0a-7512-e10a-603a2a0331fa/mzaf_8938211254903191199.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/96/6f/e4/966fe470-154e-8276-527d-094e84fcd3ea/12UMGIM50914.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["강남스타일"],
+    },
+    {
+      name: "Dynamite",
+      artist: "BTS",
+      audio: {
+        itunesId: 1596532400,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/a0/a6/a3a0a6b5-4715-b872-1aff-21e42634d9cd/mzaf_7224423421767640589.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/22/f3/8f/22f38fb9-1690-326a-d891-7aa946c2b06f/195497623273_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "DDU-DU DDU-DU",
+      artist: "BLACKPINK",
+      audio: {
+        itunesId: 1398185834,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/68/fd/98/68fd98ca-f139-5336-df33-b7433105acf1/mzaf_9742795456269820828.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d8/c2/7b/d8c27bd6-8358-5f68-45b2-673bf6baa1fa/BLACKPINK_DIGITAL_SINGLE_IMAGE.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Ddu Du Ddu Du", "뚜두뚜두"],
+    },
+    {
+      name: "APT.",
+      artist: "ROSÉ & Bruno Mars",
+      audio: {
+        itunesId: 1771105935,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/41/42/70414259-14f5-245e-bd79-93c80401d556/mzaf_8687698460653166345.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/14/66/2d14661b-345b-d0f3-4e86-56ef626e68aa/075679629203.jpg/600x600bb.jpg",
+      },
+      alternatives: ["APT", "Apartment"],
+    },
+    {
+      name: "Gee",
+      artist: "Girls' Generation",
+      audio: {
+        itunesId: 854911644,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/04/e6/bb/04e6bbf7-fb5f-dfde-efea-c1ae60e206f6/mzaf_5800170755931136448.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/6e/c6/186ec634-8a11-959d-12f5-47ac99f551ce/asset.jpg/600x600bb.jpg",
+      },
+      alternatives: ["SNSD"],
+    },
+    {
+      name: "FANCY",
+      artist: "TWICE",
+      audio: {
+        itunesId: 1555390187,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e4/f5/f7/e4f5f7d3-ffff-70e6-69a5-eb8e9263327d/mzaf_3167851399749861261.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/03/76/e6/0376e6f9-f6d8-68f7-ae85-1a4ef17002aa/00602508875229_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Super Shy",
+      artist: "NewJeans",
+      audio: {
+        itunesId: 1692686518,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/0c/47/a00c4790-3bbe-c669-fc8b-d8779508b512/mzaf_4170831274187670095.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/63/e5/e2/63e5e2e4-829b-924d-a1dc-8058a1d69bd4/196922462702_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Next Level",
+      artist: "aespa",
+      audio: {
+        itunesId: 1567326688,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/43/1e/0a/431e0a24-2c04-e738-2632-87462a20984d/mzaf_3158159453623406671.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/8d/ac/608dacc2-d6d6-462d-26f0-d693e4364751/artwork.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "LOVE DIVE",
+      artist: "IVE",
+      audio: {
+        itunesId: 1616804152,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/71/d4/b171d4a4-0446-b7d6-d778-7de6ee31f779/mzaf_13755854455583478875.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/67/f8/16/67f8164a-bfc2-f29b-e241-800426a968ef/cover_KM0015013_1.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "God's Menu",
+      artist: "Stray Kids",
+      audio: {
+        itunesId: 1608257484,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/67/b5/a867b513-b087-a390-e9b1-350febedc14e/mzaf_16854150010543181420.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/51/d8/58/51d858b1-94df-2047-d2b4-0378ca0cd9db/192641939440_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["神메뉴"],
+    },
+    {
+      name: "Love Scenario",
+      artist: "iKON",
+      audio: {
+        itunesId: 1339623399,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/73/29/01/732901ee-14be-612d-5269-5371d3c2518e/mzaf_9641375978379179831.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/66/b5/58/66b55853-9c6f-2faa-8193-d646eaa9c61c/iKON_cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["사랑을 했다"],
+    },
+    {
+      name: "BANG BANG BANG",
+      artist: "BIGBANG",
+      audio: {
+        itunesId: 1313176083,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/24/38/ec/2438ecc2-0771-6cef-c35f-57966425d0c9/mzaf_4471959493015191793.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5b/9b/8e/5b9b8ef2-998e-1210-8454-dfebfbf6271c/BB_COVER_IMAGE_4000.jpg/600x600bb.jpg",
+      },
+      alternatives: ["뱅뱅뱅"],
+    },
+    {
+      name: "Idol",
+      artist: "YOASOBI",
+      audio: {
+        itunesId: 1679278167,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/db/16/f0db16be-457e-f10f-98b6-f30b11de34e4/mzaf_5189430943078523093.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/3a/17/eb/3a17eb30-eacb-82eb-51df-d1321dbb55bc/197188492205.jpg/600x600bb.jpg",
+      },
+      alternatives: ["アイドル"],
+    },
+    {
+      name: "Lemon",
+      artist: "Kenshi Yonezu",
+      audio: {
+        itunesId: 1537460612,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/17/9b/27179b15-2153-25e8-d035-35fdb4d059d8/mzaf_757024838235216109.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/86/b0/9d/86b09d63-367a-563a-1e24-d5d62c220ac8/jacket_SRCL09749B00Z_550.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Pretender",
+      artist: "Official HIGE DANdism",
+      audio: {
+        itunesId: 1459216694,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/8d/6b/958d6b1a-b4f1-0c72-039b-ddb2fbf6489b/mzaf_170812766685279849.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1f/b6/36/1fb6364f-77fc-7653-3750-811631832ee9/PCCA_04785.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Gurenge",
+      artist: "LiSA",
+      audio: {
+        itunesId: 1538286723,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d7/45/22/d7452274-6107-7ace-420b-1b509d55d067/mzaf_15546458713313472040.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b3/ae/3b/b3ae3bd0-47cc-6349-1d0d-a01928796a62/jacket_VVXX00432B00Z_550.jpg/600x600bb.jpg",
+      },
+      alternatives: ["紅蓮華", "Demon Slayer"],
+    },
+    {
+      name: "Bling-Bang-Bang-Born",
+      artist: "Creepy Nuts",
+      audio: {
+        itunesId: 1720332181,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/54/5e/5c545e9a-c8ca-c673-f85d-a74b14c2c882/mzaf_2313943576213161760.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/12/81/dc/1281dc28-48e6-5ff7-642d-6cf4d487d9e0/4547366660890.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Bling Bang Bang Born"],
+    },
+    {
+      name: "First Love",
+      artist: "Hikaru Utada",
+      audio: {
+        itunesId: 1445055008,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/ef/99/8aef99aa-02e7-a0ed-62c2-52b8b7e0c438/mzaf_18106053477060712364.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/d1/a6/81/d1a681b9-aa68-6148-5a50-69fd4c95cc37/00602567241966.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Zenzenzense",
+      artist: "RADWIMPS",
+      audio: {
+        itunesId: 1434005783,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f8/fd/9f/f8fd9f88-67e8-ce12-f44d-1b4fe421f1f9/mzaf_5313510550820503304.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/56/b3/8c/56b38c05-1728-402c-016c-c1e4b0635be8/4988031167618_cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["前前前世", "Zen Zen Zense"],
+    },
+    {
+      name: "Shinunoga E-Wa",
+      artist: "Fujii Kaze",
+      audio: {
+        itunesId: 1505498792,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b1/27/a4/b127a427-710b-e65f-e734-ead910b94cbc/mzaf_692825803667967327.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/96/4e/5b/964e5b6e-4766-63ba-7e50-9f8a5bd0569e/20UMGIM17280.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Shinunoga E Wa", "死ぬのがいいわ"],
+    },
+    {
+      name: "Lathi",
+      artist: "Weird Genius ft. Sara Fajira",
+      audio: {
+        itunesId: 1527301006,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/b0/54/ecb05429-bad1-8ff4-1a31-9994b49ebc0e/mzaf_13936174443129167767.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/93/de/ab/93deab54-8101-9eda-73ac-402a3a700017/20UMGIM69390.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Hampa",
+      artist: "Ari Lasso",
+      audio: {
+        itunesId: 532142427,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/03/ac/ba/03acba56-1b75-9cb5-fb00-843bf362da45/mzaf_7249570962151001901.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/dd/d9/10/ddd91034-20a1-f90d-b9c9-69c77155ea51/Ari_Lasso.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Tak Ingin Usai",
+      artist: "Keisya Levronka",
+      audio: {
+        itunesId: 1622350712,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/92/72/1e/92721efc-3297-7a35-61e3-870f648e9ef4/mzaf_14911265787430789012.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b7/84/b9/b784b951-965e-d98d-cc3a-2ee71d5881a5/22UMGIM47246.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Asmalibrasi",
+      artist: "Soegi Bornean",
+      audio: {
+        itunesId: 1473767654,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/74/39/2e7439d4-8724-9916-b4f5-75b5e2ed36aa/mzaf_14985834562734454687.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/8b/c7/ad/8bc7ad8e-b53d-ed3a-8609-efb33e38eb11/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Rindu Setengah Mati",
+      artist: "D'MASIV",
+      audio: {
+        itunesId: 1753305649,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/88/68/2d88688b-0974-54e3-e585-c1cbcbc9abe3/mzaf_7137676329638294487.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/8f/c6/208fc64e-b400-a22f-6ce9-4fb0df349f2d/24UMGIM29090.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Rindu 1/2 Mati"],
+    },
+    {
+      name: "Pupus",
+      artist: "Dewa 19",
+      audio: {
+        itunesId: 533699938,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/29/d7/3c29d717-d278-5b60-6921-c5ea24078c79/mzaf_2049185774083886456.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/47/e3/10/47e310f4-f7e5-3d7e-b23f-d058810765e4/dewa_cintailah_cinta.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Rumah Kita",
+      artist: "God Bless",
+      audio: {
+        itunesId: 1535216435,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/60/12/14/601214ce-c1af-4960-fd6e-5b390dc27a81/mzaf_10435075406116647278.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/89/7d/46/897d464b-9aa5-babe-e106-c1d7754baf39/190295134235.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Mantan Terindah",
+      artist: "Kahitna",
+      audio: {
+        itunesId: 1753728762,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/33/ae/5833aef9-7bdf-4253-4003-248dd2bbbc65/mzaf_5458471699317098421.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/ce/16/41ce161a-9ec5-f0f5-d9d5-2740b7eb274e/24UMGIM31085.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+  ],
+};
+
+/** Mostly international, with a few Indonesian classics mixed in. */
+const TopHitsAllTimeCategory: CategoryMetadata = {
+  name: "Top Hits All Time",
+  folder: "top-hits-all-time",
+  examples: [
+    {
+      name: "Billie Jean",
+      artist: "Michael Jackson",
+      audio: {
+        itunesId: 273598914,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/45/ac/2e45ac8d-80fd-c6cc-6c2f-e13ba72f6395/mzaf_5270213574920944683.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/67/c6/c9/67c6c9b0-e879-7e4d-fcda-dc52f758ec43/888880457066.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Smells Like Teen Spirit",
+      artist: "Nirvana",
+      audio: {
+        itunesId: 1586410661,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b0/36/9c/b0369c24-5047-1f93-a228-64ecec779cdc/mzaf_17479720470163953122.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5c/53/5d/5c535d31-9c80-c752-3ea3-887615eb7d51/21UM1IM09416.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Hotel California",
+      artist: "Eagles",
+      audio: {
+        itunesId: 1293903289,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/05/7f/bb057fab-c8e2-1dfc-eae0-e717d476ae4c/mzaf_10561925126530909587.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/8f/f0/88/8ff088ee-bd18-8a27-1bb6-c0e44ad91cb6/603497862542.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Sweet Child O' Mine",
+      artist: "Guns N' Roses",
+      audio: {
+        itunesId: 1377826892,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0d/cb/f3/0dcbf381-7cbf-78b8-7f74-d5789adf65a1/mzaf_17081805577020235844.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/56/47/b7/5647b700-6b9d-9e72-ec9f-51140b6d4492/00602567673781.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Sweet Child of Mine"],
+    },
+    {
+      name: "Hey Jude",
+      artist: "The Beatles",
+      audio: {
+        itunesId: 1441133277,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/08/f5/3d08f5d7-1e0a-99d9-1085-d50ecc972bb9/mzaf_1689604474306790314.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a6/8b/65/a68b657c-cac6-68e6-3bde-b79d58fbc795/18UMGIM30762.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Imagine",
+      artist: "John Lennon",
+      audio: {
+        itunesId: 1440853776,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7d/4e/8c/7d4e8ced-a37b-fab9-c66a-f3b4d6f043cb/mzaf_1566428042492234227.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/21/e3/b0/21e3b048-c917-92c4-bd7d-ace44797b388/13UABIM52808.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "I Will Always Love You",
+      artist: "Whitney Houston",
+      audio: {
+        itunesId: 388151901,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/03/d2/1a/03d21aca-c69e-09af-03ef-118004e68ab5/mzaf_17408932698913708736.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/82/f3/e9/82f3e968-8174-c5eb-7fc5-36384d050129/dj.mdauihuy.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Like a Prayer",
+      artist: "Madonna",
+      audio: {
+        itunesId: 83445997,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/23/82/0b238289-52e2-2107-5531-181836267ed2/mzaf_6726729811402686020.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/20/3c/f5/203cf53d-689e-528f-29d7-ba33758254aa/mzi.rotbotfl.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Wonderwall",
+      artist: "Oasis",
+      audio: {
+        itunesId: 537715121,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/18/4f/08/184f08e2-f0c1-896d-1341-f1baede5a5c6/mzaf_10747790352512344602.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a1/2a/6c/a12a6c65-fc8d-a61e-762c-42860d181bd2/884977638448.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Rolling in the Deep",
+      artist: "Adele",
+      audio: {
+        itunesId: 413623677,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/89/27/1b/89271b8c-74c5-955a-ed3b-86e44e5012bf/mzaf_14153268409398031391.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/7a/80/6a/7a806a9a-ba56-57c0-f6c7-59cfc1ca2abf/634904852160.png/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Hey Ya!",
+      artist: "OutKast",
+      audio: {
+        itunesId: 1774799818,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/90/59/7b9059ba-a8f2-2540-5bbb-d63a178bd8ce/mzaf_1797078659976130902.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/71/ae/6a/71ae6a46-99a6-e9d8-d7f3-41c0f2df45c4/196872579123.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Hey Ya"],
+    },
+    {
+      name: "Africa",
+      artist: "Toto",
+      audio: {
+        itunesId: 185717604,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/3d/07/bb3d07a3-b3af-2c99-5c9f-eb72796268c2/mzaf_11871467005041854011.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/69/ce/d2/69ced240-07a7-2a04-bbab-2afbacf30809/074643772822.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Don't Stop Believin'",
+      artist: "Journey",
+      audio: {
+        itunesId: 1640102584,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/d5/86/24d5863d-fa9f-ec0c-2f13-d2544a099e0f/mzaf_2942712645288810316.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/47/d6/fe/47d6fe2f-b14c-d8a7-597c-8a40e094364e/886449932795.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Don't Stop Believing"],
+    },
+    {
+      name: "Livin' on a Prayer",
+      artist: "Bon Jovi",
+      audio: {
+        itunesId: 1422955211,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/15/30/75153020-b7c4-7958-8907-4aa1b965dc24/mzaf_2377504467597068152.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/40/16/3e/40163e24-6985-b785-d4ea-cbae07d74812/06UMGIM05422.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Living on a Prayer"],
+    },
+    {
+      name: "My Heart Will Go On",
+      artist: "Céline Dion",
+      audio: {
+        itunesId: 1481507900,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f4/e9/69/f4e9695a-ab90-1946-abe0-77e8fa96ccfc/mzaf_10170763914731960323.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e3/35/d0/e335d074-3d62-f1ca-0ebd-dbc79f7eb477/886447917251.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Titanic"],
+    },
+    {
+      name: "...Baby One More Time",
+      artist: "Britney Spears",
+      audio: {
+        itunesId: 273143820,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/ef/e5/2aefe5c7-e83b-07b1-227e-117347aa3006/mzaf_11333878250757508664.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/51/73/28/5173280b-9b5e-c5e4-d3f8-a2612d044543/888880423368.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Baby One More Time"],
+    },
+    {
+      name: "Crazy in Love",
+      artist: "Beyoncé ft. Jay-Z",
+      audio: {
+        itunesId: 201274644,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/7f/b3/7a7fb397-c707-f7a6-93be-1db3cd1c7fcb/mzaf_10719026518601275807.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/03/c5/d4/mzi.ldvrmhxt.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Umbrella",
+      artist: "Rihanna ft. Jay-Z",
+      audio: {
+        itunesId: 1442578708,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/0c/db/210cdb29-6d50-c35e-4c62-e8f64fe580a8/mzaf_5848168404939460427.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ff/ed/70/ffed704e-95e3-b433-ea40-e0e78d07aef6/08UMGIM10017.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Bad Guy",
+      artist: "Billie Eilish",
+      audio: {
+        itunesId: 1450695739,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/87/1f/c3871f7e-3260-d615-1c66-5fdca2c3a48f/mzaf_10721331211699880949.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1a/37/d1/1a37d1b1-8508-54f2-f541-bf4e437dda76/19UMGIM05028.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Despacito",
+      artist: "Luis Fonsi & Daddy Yankee",
+      audio: {
+        itunesId: 1447401620,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0d/cb/ec/0dcbec41-5e9e-bd09-7cdd-fdff44acdf78/mzaf_17345185466754008149.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e2/ef/f0/e2eff0bc-c51d-7de5-9280-6891ddcee71b/18UMGIM85289.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Blinding Lights",
+      artist: "The Weeknd",
+      audio: {
+        itunesId: 1505683988,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1d/44/0d/1d440dbc-9832-08e6-080d-aa1e1bacf40c/mzaf_3600642016947675074.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/03/e1/67/03e167d6-ee05-eb32-55e9-c5040f55a8bf/20UMGIM21166.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Dancing Queen",
+      artist: "ABBA",
+      audio: {
+        itunesId: 1440820267,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/9d/e3/d29de3af-c080-8558-6c41-823b9ab5bb6b/mzaf_18371402234402526781.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/69/4d/b4/694db440-1fdd-0112-16a0-ae501501cb32/14UMGIM07610.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Laskar Pelangi",
+      artist: "Nidji",
+      audio: {
+        itunesId: 766160395,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/69/d7/5869d728-bd49-52e0-a7e5-4aa8007112d0/mzaf_17684138070605829153.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ce/dd/97/cedd97a8-c784-2508-9356-d6cbc9b9a195/NIDJI_LASKAR_PELANGI.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Cinta Luar Biasa",
+      artist: "Andmesh",
+      audio: {
+        itunesId: 1483031827,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ea/2e/af/ea2eafa1-80e6-6411-abef-b24cd55329de/mzaf_5221466587592102008.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/16/03/44/160344ed-9ce4-6338-8f8a-c88cb651f277/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Akad",
+      artist: "Payung Teduh",
+      audio: {
+        itunesId: 1318701282,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/58/ca/c758caf3-1a5a-762e-e0b2-636ca49d3eb7/mzaf_1435112349642695334.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/6d/fa/28/6dfa28fc-4973-2319-a633-6193635ab8d7/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Sempurna",
+      artist: "Andra and The Backbone",
+      audio: {
+        itunesId: 1566337654,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/63/ef/0c/63ef0c27-1d16-717a-b8c7-cd0522fe8b8f/mzaf_2266158215694571598.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/77/76/9f/77769f6a-bdba-09ee-2d22-ba89fdc19010/190296746949.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Bento",
+      artist: "Iwan Fals & Swami",
+      audio: {
+        itunesId: 1577743417,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/73/c4/b5/73c4b5c4-dc86-a295-a19c-89eaf2cc9b6c/mzaf_17586493040438184531.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/71/d8/99/71d89975-e1ee-6694-7d05-ef0a9c60d91c/dj.qyacxtqj.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Pelangi di Matamu",
+      artist: "Jamrud",
+      audio: {
+        itunesId: 1536569098,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/aa/b5/af/aab5afe9-3805-af6c-9bff-64d700ca876b/mzaf_8761419501565599243.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/20/b6/86/20b68651-e1d8-aace-adf1-6a708199a588/190295133986.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Bintang di Surga",
+      artist: "Peterpan",
+      audio: {
+        itunesId: 1768958084,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/84/c1/2f84c171-3a65-a4c4-9ef9-c8ab96de6aa7/mzaf_6671966090106159560.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2a/11/6c/2a116c07-59f8-5429-f67f-723ded752482/24UMGIM29484.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Melukis Senja",
+      artist: "Budi Doremi",
+      audio: {
+        itunesId: 1882693855,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/9b/a7/ee9ba70c-57c4-9a95-3fa2-a47afe3c6134/mzaf_7282129553025962111.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/22/8f/6a/228f6a88-8deb-9b2c-90f2-f76005a681ea/810009356929_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+  ],
+};
+
+const TebakLaguCategory: CategoryMetadata = {
+  name: "Tebak Lagu",
+  folder: "tebak-lagu",
+  examples: [
+    {
+      name: "Kangen",
+      artist: "Dewa 19",
+      audio: {
+        itunesId: 1594602986,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/78/32/bd/7832bd97-72ce-2eb1-4e42-e979be3975b2/mzaf_1951533763365396634.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/39/59/b0/3959b0f9-d9f1-a458-44db-6d1dd2f60a05/190296432903.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Dan...",
+      artist: "Sheila On 7",
+      audio: {
+        itunesId: 326500979,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/98/08/f7/9808f7ad-8328-7780-5d22-aa52b878bd45/mzaf_13785359830703877395.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/90/01/6d/mzi.ywjxtlbq.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Mungkin Nanti",
+      artist: "Peterpan",
+      audio: {
+        itunesId: 1768958138,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/01/56/e7/0156e796-bd99-0a42-86ff-99dc67292b9c/mzaf_12253537120546551381.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4f/90/90/4f90906a-1fc2-0ebb-d4b3-b154f84e3e55/24UMGIM29463.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Separuh Aku",
+      artist: "NOAH",
+      audio: {
+        itunesId: 1753311080,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f4/a4/b6/f4a4b689-ef97-5610-7b0c-e94a55cb5176/mzaf_5694551184519815672.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3f/0b/52/3f0b5222-7709-df06-aa80-83bbf7225779/24UMGIM29039.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Hati-Hati di Jalan",
+      artist: "Tulus",
+      audio: {
+        itunesId: 1612164667,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/50/cd/bb50cd11-dbbc-f84e-1244-f1b786af7ab4/mzaf_15441108959417505948.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6f/18/10/6f1810e0-2d6a-a456-1362-de607c70408a/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Could It Be",
+      artist: "Raisa",
+      audio: {
+        itunesId: 1509860475,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/15/cf/4315cf52-00a9-37c8-995e-0557a5b44ecb/mzaf_8363469102993865692.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/68/c4/34/68c434f3-8687-b10b-bca9-3d515e9f719d/20UMGIM28437.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Uptown Funk",
+      artist: "Mark Ronson ft. Bruno Mars",
+      audio: {
+        itunesId: 956024318,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/55/fe/3855feef-5884-9f0c-a1a5-5c1a9ff4e269/mzaf_16034847874510944537.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/43/03/57/430357e0-e142-8d4d-ca56-87f4bd41e017/886444976145.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Bohemian Rhapsody",
+      artist: "Queen",
+      audio: {
+        itunesId: 6781027645,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/10/de/4410de9b-4b10-c763-baf8-c4911c032248/mzaf_3700911105004619705.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/62/2e/97/622e97c4-d620-2ae1-2a47-a32e16a01492/602567988847.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Yellow",
+      artist: "Coldplay",
+      audio: {
+        itunesId: 1122782283,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/66/f3/1a/66f31a76-a6ed-cb4c-f353-23310a7ae9a8/mzaf_10593596652344378873.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f5/93/8c/f5938c49-964c-31d1-4b33-78b634f71fb7/190295978075.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Tegar",
+      artist: "Rossa",
+      audio: {
+        itunesId: 1826927577,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/30/9c/2e309c8f-e138-f1e6-87cd-bdc7965bb1c2/mzaf_6793772761306217559.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/74/9d/74/749d74cb-b619-e5a3-91be-a9518c15f811/25UMGIM92640.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Sial",
+      artist: "Mahalini",
+      audio: {
+        itunesId: 1667204896,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/91/80/9d/91809d97-35d2-8531-cf14-fad1b9350d83/mzaf_13487711256406210167.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/ee/3c/96/ee3c9611-4be3-c95d-831a-1b85048c545f/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Shape of You",
+      artist: "Ed Sheeran",
+      audio: {
+        itunesId: 1193701392,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/c7/4f/44c74f0d-72dc-6143-d4d0-ba14d661ca0d/mzaf_9566898362556366703.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Someone You Loved",
+      artist: "Lewis Capaldi",
+      audio: {
+        itunesId: 1441539154,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/7f/3c/957f3c65-d179-e26e-6517-ebf2b10eaeb8/mzaf_8568102570237224733.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/05/f7/af/05f7af37-526e-5e6e-e4cd-9e4bc3da0756/18UMGIM52528.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Bertaut",
+      artist: "Nadin Amizah",
+      audio: {
+        itunesId: 1512861068,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/69/5f/0f/695f0f18-4d4a-e00f-557a-482ba64c4390/mzaf_16230878472979709887.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1d/10/9b/1d109b17-1bbf-1894-e774-4d9ad6baa7b3/cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Seluruh Nafas Ini",
+      artist: "Last Child",
+      audio: {
+        itunesId: 1882470447,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a9/9d/c8/a99dc86c-053e-cfc6-28af-4680731a825b/mzaf_889313534229899198.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2c/68/78/2c6878ff-3d5b-f414-a41f-e56360025963/8995888625228_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Andai Ku Tahu",
+      artist: "UNGU",
+      audio: {
+        itunesId: 1830204521,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/18/5c/34185cd7-ba70-0cb2-66f3-24106634fd0d/mzaf_7659883176782447904.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/29/f2/8d/29f28df9-b2b5-97ad-160d-4d26a00efb90/25UM1IM02719.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Karena Kucinta Kau",
+      artist: "Bunga Citra Lestari",
+      audio: {
+        itunesId: 658215411,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/21/f7/2b/21f72beb-a152-acf4-acb9-1c65582d86dd/mzaf_12608970593721985669.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/86/f4/2c/86f42c4b-ae9b-c57e-4c0b-5d54f782e04a/COVER_BCL.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Kasih Tak Sampai",
+      artist: "Padi",
+      audio: {
+        itunesId: 326493188,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/15/0e/57/150e5785-1f81-e9c9-00b7-e4eaa9432c3e/mzaf_9263140627925167303.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music/f9/5d/f9/mzi.cqsqbhcm.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Ku Tak Bisa",
+      artist: "Slank",
+      audio: {
+        itunesId: 1550370955,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/be/ea/60/beea601d-9ebb-d5d2-4afb-9f2bd35018cd/mzaf_4849023038065213672.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5d/f2/58/5df2581f-d231-24af-51c5-ae4bd33c441d/190295109165.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+  ],
 };
 
 const TimesTablesCategory: CategoryMetadata = {
@@ -10479,4 +12332,8 @@ export const CATEGORY_METADATA: Record<Category, CategoryMetadata> = {
   "Anime": AnimeCategory,
   "Minecraft": MinecraftCategory,
   "EU Flags": EuropeanFlagsCategory,
+  "Tebak Lagu": TebakLaguCategory,
+  "Top Hits All Time": TopHitsAllTimeCategory,
+  "Top 50 Global Hits": Top50GlobalHitsCategory,
+  "X-BLEND #10": XBlend10Category,
 };
