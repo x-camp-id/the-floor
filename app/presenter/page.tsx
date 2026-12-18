@@ -1016,8 +1016,12 @@ export default function PresenterPage({
             </div>
 
             {roundDetails.category && (
+              // White like the projector's board: RoundDisplay draws black
+              // text and plenty of the pictures are transparent PNGs meant for
+              // a light background. It also needs a real height -- the images
+              // are absolutely positioned at h-full.
               <div
-                className="text-lg text-white max-h-[45vh] bg-gray-900/50 p-6 rounded-lg border-2 border-[#00d4ff]"
+                className="h-[45vh] bg-white p-4 rounded-lg border-2 border-[#00d4ff] overflow-hidden"
                 style={{ boxShadow: "0 0 20px rgba(0, 212, 255, 0.2)" }}
               >
                 <RoundDisplay
