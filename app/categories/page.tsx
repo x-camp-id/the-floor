@@ -1,30 +1,69 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  type AudioExample,
   Category,
   CATEGORY_METADATA,
+  type CategoryId,
   ImageExample,
   TextExample,
 } from "../data";
 import FloorPageLayout from "../components/FloorPageLayout";
 import FloorButton from "../components/FloorButton";
 import Link from "next/link";
-import { curatedImageSrc } from "./registry";
+import { curatedImageSrc, isAudioExample, isDailyCategoryId } from "./registry";
+import { useCommunityCategories } from "./useCommunityCategories";
+
+/** What the browse view needs from either a curated category or a daily set. */
+type BrowsableCategory = {
+  name: string;
+  folder: string;
+  examples: Array<ImageExample | TextExample | AudioExample>;
+  daily: boolean;
+};
 
 export default function CategoriesPage() {
   const [containerRef, setContainerRef] = useState<HTMLDivElement | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<
-    Category | undefined
+    CategoryId | undefined
   >(undefined);
   const [searchQuery, setSearchQuery] = useState("");
 
+  // The hook fetches today's Daily Music sets into the shared store; only
+  // those are listed here, not community categories (they have their own page).
+  const { categories: stored } = useCommunityCategories();
+  const browsable = useMemo(() => {
+    const daily = Object.values(stored)
+      .filter((category) => isDailyCategoryId(category.id))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((category): [CategoryId, BrowsableCategory] => [
+        category.id,
+        {
+          daily: true,
+          examples: category.examples.filter(isAudioExample),
+          folder: "",
+          name: category.name,
+        },
+      ]);
+    const curated = (Object.keys(CATEGORY_METADATA) as Category[]).map(
+      (id): [CategoryId, BrowsableCategory] => [
+        id,
+        {
+          daily: false,
+          examples: CATEGORY_METADATA[id].examples,
+          folder: CATEGORY_METADATA[id].folder,
+          name: id,
+        },
+      ]
+    );
+    return new Map<CategoryId, BrowsableCategory>([...daily, ...curated]);
+  }, [stored]);
+
   // Filter categories based on search query
-  const filteredCategories = Object.keys(CATEGORY_METADATA).filter(
-    (category) =>
-      category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      category.toLowerCase().includes(searchQuery.toLowerCase())
-  ) as Category[];
+  const filteredCategories = [...browsable.keys()].filter((id) =>
+    browsable.get(id)!.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   useEffect(() => {
     if (selectedCategory && containerRef) {
@@ -32,8 +71,10 @@ export default function CategoriesPage() {
     }
   }, [selectedCategory, containerRef]);
 
-  if (selectedCategory) {
-    const categoryData = CATEGORY_METADATA[selectedCategory];
+  const selected = selectedCategory ? browsable.get(selectedCategory) : undefined;
+
+  if (selected) {
+    const categoryData = selected;
     const examples = categoryData.examples;
 
     return (
@@ -45,7 +86,7 @@ export default function CategoriesPage() {
               className="text-4xl font-bold glow-text"
               style={{ color: "#00d4ff" }}
             >
-              {selectedCategory}
+              {selected.name}
             </h2>
             <FloorButton
               variant="rectangular"
@@ -63,6 +104,12 @@ export default function CategoriesPage() {
                 Total Examples:
               </span>{" "}
               {examples.length}
+              {selected.daily && (
+                <span className="text-white/60">
+                  {" "}
+                  · today&apos;s set, changes every night at 00:00 WIB
+                </span>
+              )}
             </p>
           </div>
 
@@ -204,7 +251,7 @@ export default function CategoriesPage() {
             </div>
           ) : (
             filteredCategories.map((category) => {
-              const categoryData = CATEGORY_METADATA[category];
+              const categoryData = browsable.get(category)!;
               return (
                 <FloorButton
                   key={category}
@@ -219,12 +266,14 @@ export default function CategoriesPage() {
                     });
                   }}
                 >
-                  <span className="text-center">{category}</span>
+                  <span className="text-center">{categoryData.name}</span>
                   <span
                     className="text-xs font-normal"
                     style={{ color: "#00d4ff" }}
                   >
-                    {categoryData.examples.length} examples
+                    {categoryData.daily
+                      ? `${categoryData.examples.length} songs · today`
+                      : `${categoryData.examples.length} examples`}
                   </span>
                 </FloorButton>
               );
