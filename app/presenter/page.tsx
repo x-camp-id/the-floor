@@ -17,6 +17,12 @@ import { useLocalStorage } from "usehooks-ts";
 import Link from "next/link";
 import { getHighlightedFloorPieceCategories } from "../../lib/floor";
 import { useSoundHost } from "../projector/sound-bus";
+import { type SoundOutput, useSoundOutput } from "../projector/sound-output";
+import {
+  MAX_ROUND_SECONDS,
+  MIN_ROUND_SECONDS,
+  useRoundSeconds,
+} from "../projector/round-settings";
 import { useSongPlayer } from "../hooks/useSongPlayer";
 
 export enum PROJECTOR_MESSAGE_TYPE {
@@ -72,8 +78,7 @@ function ProjectorHint({
   if (projectors === 1) {
     return (
       <div className="w-full max-w-3xl rounded-lg border-2 border-green-400/70 bg-green-500/10 p-3 text-green-200 font-semibold">
-        ✓ Projector connected. Sound plays from this window, through the same
-        speakers.
+        ✓ Projector connected.
       </div>
     );
   }
@@ -104,22 +109,32 @@ function ProjectorHint({
   );
 }
 
-/** Pings the projector every 2s; returns how many distinct ones answered. */
-function useProjectorCount(): number {
+/**
+ * Pings the projector every 2s; returns how many distinct ones answered and
+ * whether they have all been clicked (so they're allowed to play sound).
+ */
+function useProjectorCount(): { count: number; audioUnlocked: boolean } {
   const [count, setCount] = useState(0);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
   useEffect(() => {
-    const seen = new Map<string, number>();
+    const seen = new Map<string, { at: number; audioUnlocked: boolean }>();
     const inbox = new BroadcastChannel("the-floor-presenter");
     const outbox = new BroadcastChannel("the-floor-projector");
     inbox.addEventListener("message", (event) => {
       if (event.data.type === PRESENTER_MESSAGE_TYPE.PROJECTOR_PONG) {
-        seen.set(event.data.id, Date.now());
+        seen.set(event.data.id, {
+          at: Date.now(),
+          audioUnlocked: !!event.data.audioUnlocked,
+        });
       }
     });
     const tick = () => {
       const cutoff = Date.now() - 5000;
-      for (const [id, at] of seen) if (at < cutoff) seen.delete(id);
+      for (const [id, { at }] of seen) if (at < cutoff) seen.delete(id);
       setCount(seen.size);
+      setAudioUnlocked(
+        seen.size > 0 && [...seen.values()].every((p) => p.audioUnlocked)
+      );
       outbox.postMessage({ type: PROJECTOR_MESSAGE_TYPE.PING });
     };
     tick();
@@ -130,7 +145,134 @@ function useProjectorCount(): number {
       outbox.close();
     };
   }, []);
-  return count;
+  return { audioUnlocked, count };
+}
+
+const ROUND_TIME_PRESETS = [30, 45, 60, 90];
+
+/**
+ * Each player's clock in a duel. Typed values are kept as text while editing
+ * and saved on blur/Enter, so clearing the box to type a new number doesn't
+ * snap it back to the minimum mid-keystroke.
+ */
+function RoundTimeSetting({
+  seconds,
+  onChange,
+}: {
+  seconds: number;
+  onChange: (seconds: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft != null && draft.trim() !== "") onChange(Number(draft));
+    setDraft(null);
+  };
+  return (
+    <div className="w-full max-w-3xl flex flex-col gap-2 rounded-lg border-2 border-white/20 bg-white/5 p-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="round-seconds" className="font-bold text-white">
+          ⏱ Time per player:
+        </label>
+        <div className="flex items-center gap-2">
+          <input
+            id="round-seconds"
+            type="number"
+            inputMode="numeric"
+            min={MIN_ROUND_SECONDS}
+            max={MAX_ROUND_SECONDS}
+            step={5}
+            value={draft ?? String(seconds)}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
+            className="w-24 bg-gray-900 text-white p-1.5 rounded-md border-2 border-[#00d4ff] text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#00d4ff]"
+          />
+          <span className="text-white/70">seconds</span>
+        </div>
+        <div className="flex gap-1 rounded-lg border border-white/20 p-1">
+          {ROUND_TIME_PRESETS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => {
+                setDraft(null);
+                onChange(preset);
+              }}
+              aria-pressed={seconds === preset}
+              className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                seconds === preset
+                  ? "bg-[#00d4ff] text-black"
+                  : "text-white/80 hover:bg-white/10"
+              }`}
+            >
+              {preset}s
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-sm text-white/60">
+        Takes effect when the next round starts ({MIN_ROUND_SECONDS}–
+        {MAX_ROUND_SECONDS}s).
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Where the game's sound comes from. "This window" suits a room (both
+ * windows share the computer's speakers); "Projector" is for Google Meet,
+ * which only carries the audio of the tab being shared.
+ */
+function SoundOutputPicker({
+  output,
+  onChange,
+  projectors,
+  projectorAudioUnlocked,
+}: {
+  output: SoundOutput;
+  onChange: (output: SoundOutput) => void;
+  projectors: number;
+  projectorAudioUnlocked: boolean;
+}) {
+  const option = (value: SoundOutput, label: string) => (
+    <button
+      type="button"
+      onClick={() => onChange(value)}
+      aria-pressed={output === value}
+      className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+        output === value
+          ? "bg-[#00d4ff] text-black"
+          : "text-white/80 hover:bg-white/10"
+      }`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="w-full max-w-3xl flex flex-col gap-2 rounded-lg border-2 border-white/20 bg-white/5 p-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="font-bold text-white">🔊 Sound plays from:</span>
+        <div className="flex gap-1 rounded-lg border border-white/20 p-1">
+          {option("presenter", "This window")}
+          {option("projector", "Projector")}
+        </div>
+      </div>
+      {output === "projector" && (
+        <p className="text-sm text-white/70">
+          For Google Meet: share the projector as a <b>Chrome tab</b> with
+          &ldquo;Also share tab audio&rdquo; on.
+          {projectors > 0 && !projectorAudioUnlocked && (
+            <span className="block mt-1 font-semibold text-yellow-300">
+              ⚠ Click once anywhere on the projector window -- browsers
+              won&rsquo;t let it play sound until it&rsquo;s been clicked.
+            </span>
+          )}
+        </p>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -203,7 +345,10 @@ function PresenterFloor({
 /** Live mirror of the projector's clocks for the host. */
 function PresenterTimer({
   round,
+  roundSeconds,
 }: {
+  /** The clock length, shown before the projector reports the real times. */
+  roundSeconds: number;
   round: {
     challenger: FloorData;
     defender: FloorData;
@@ -218,7 +363,7 @@ function PresenterTimer({
   const side = (who: "challenger" | "defender") => {
     const time =
       (who === "challenger" ? round.challengerTimeLeft : round.defenderTimeLeft) ??
-      45;
+      roundSeconds;
     const active = round.currentTurn === who;
     const color = who === "challenger" ? "#ff6b35" : "#00d4ff";
     return (
@@ -351,15 +496,32 @@ export default function PresenterPage({
 
   const channel = new BroadcastChannel("the-floor-projector");
 
-  // All game sound plays from this window -- see projector/sound-bus.ts.
-  useSoundHost();
-  const projectorCount = useProjectorCount();
+  // Game sound plays from this window unless the host routed it to the
+  // projector -- see projector/sound-output.ts.
+  const [soundOutput, setSoundOutput] = useSoundOutput();
+  const playsSoundHere = soundOutput === "presenter";
+  useSoundHost(playsSoundHere);
+  const { count: projectorCount, audioUnlocked: projectorAudioUnlocked } =
+    useProjectorCount();
+  const [roundSeconds, setRoundSeconds] = useRoundSeconds();
+  const settingsPanel = (
+    <>
+      <SoundOutputPicker
+        output={soundOutput}
+        onChange={setSoundOutput}
+        projectors={projectorCount}
+        projectorAudioUnlocked={projectorAudioUnlocked}
+      />
+      <RoundTimeSetting seconds={roundSeconds} onChange={setRoundSeconds} />
+    </>
+  );
 
   // Song categories: the clip is audible only while someone is guessing it.
   const songs = useSongPlayer({
-    examples: roundDetails ? examples : [],
+    examples: roundDetails && playsSoundHere ? examples : [],
     index: roundDetails?.exampleIndex ?? 0,
     playing:
+      playsSoundHere &&
       roundDetails?.currentTurn != null &&
       roundDetails.roundState === REVEAL_STATE.NOT_REVEALED,
   });
@@ -431,7 +593,10 @@ export default function PresenterPage({
     channel.postMessage({ type: PROJECTOR_MESSAGE_TYPE.REVEAL_ROUND });
   };
 
-  const triggerReplaySong = () => songs.replay();
+  const triggerReplaySong = () => {
+    if (playsSoundHere) songs.replay();
+    else channel.postMessage({ type: PROJECTOR_MESSAGE_TYPE.REPLAY_SONG });
+  };
 
   const triggerRestart = () => {
     channel.postMessage({ type: PROJECTOR_MESSAGE_TYPE.RESTART });
@@ -514,7 +679,7 @@ export default function PresenterPage({
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [roundDetails]);
+  }, [roundDetails, playsSoundHere]);
 
   // GAME SETUP
   if (gameDetails) {
@@ -835,6 +1000,7 @@ export default function PresenterPage({
           </h3>
           {desktopPlayWarning}
           <ProjectorHint onOpen={openProjector} projectors={projectorCount} />
+          {settingsPanel}
           <label className="text-xl font-bold flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center mb-4">
             <span className="glow-text" style={{ color: "#00d4ff" }}>
               Category:
@@ -887,7 +1053,8 @@ export default function PresenterPage({
             Round Details
           </h3>
           {desktopPlayWarning}
-          <PresenterTimer round={roundDetails} />
+          {settingsPanel}
+          <PresenterTimer round={roundDetails} roundSeconds={roundSeconds} />
           <div className="flex flex-col md:flex-row gap-4 mb-6">
             {roundDetails.roundState === REVEAL_STATE.NOT_STARTED && (
               <FloorButton
@@ -1099,6 +1266,7 @@ export default function PresenterPage({
           </h3>
           {desktopPlayWarning}
           <ProjectorHint onOpen={openProjector} projectors={projectorCount} />
+          {settingsPanel}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <FloorButton
               variant="rectangular"
@@ -1152,6 +1320,7 @@ export default function PresenterPage({
         </div>
 
         <ProjectorHint onOpen={openProjector} projectors={projectorCount} />
+          {settingsPanel}
 
         {/* Main action button */}
         <div className="mt-8">

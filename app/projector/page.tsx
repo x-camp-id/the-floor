@@ -21,6 +21,9 @@ import {
 import Round from "./round";
 import { useLocalStorage } from "usehooks-ts";
 import FloorPageLayout from "../components/FloorPageLayout";
+import { useSoundHost } from "./sound-bus";
+import { useHasUserActivation, useSoundOutput } from "./sound-output";
+import { unlockSfx } from "./sfx";
 
 interface Round {
   category: CategoryId;
@@ -31,6 +34,10 @@ interface Round {
 /** Identifies this projector window in PINGs, so the presenter can tell
  * when more than one is open. */
 const projectorId = Math.random().toString(36).slice(2);
+
+/** Whether this window has been clicked yet, i.e. may play sound. Sent with
+ * every PONG so the presenter can tell the host to click it. */
+let audioUnlocked = false;
 
 export function Projector() {
   const [mounted, setMounted] = useState(false);
@@ -162,6 +169,7 @@ export function Projector() {
         case PROJECTOR_MESSAGE_TYPE.PING: {
           const reply = new BroadcastChannel("the-floor-presenter");
           reply.postMessage({
+            audioUnlocked,
             id: projectorId,
             type: PRESENTER_MESSAGE_TYPE.PROJECTOR_PONG,
           });
@@ -428,10 +436,38 @@ function FloorPiece({
   );
 }
 
+/**
+ * When the host routes sound to the projector (for Google Meet tab sharing),
+ * this window plays the game's sounds -- but the browser refuses until it has
+ * been clicked once, so ask for that click.
+ */
+function ProjectorSound() {
+  const [output] = useSoundOutput();
+  const activated = useHasUserActivation();
+  const isOutput = output === "projector";
+  useSoundHost(isOutput);
+
+  useEffect(() => {
+    audioUnlocked = activated;
+  }, [activated]);
+
+  if (!isOutput || activated) return null;
+  return (
+    <button
+      type="button"
+      onClick={unlockSfx}
+      className="fixed inset-x-0 top-6 z-50 mx-auto w-fit rounded-full border-2 border-yellow-400 bg-black/85 px-8 py-4 text-2xl font-bold text-yellow-300 shadow-2xl animate-pulse cursor-pointer"
+    >
+      🔊 Click here once to enable sound
+    </button>
+  );
+}
+
 export default function ProjectorPage({ params }: { params: Promise<any> }) {
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <Projector />
+      <ProjectorSound />
     </Suspense>
   );
 }

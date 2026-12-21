@@ -15,6 +15,9 @@ import {
   PROJECTOR_MESSAGE_TYPE,
 } from "../presenter/page";
 import { emitSound } from "./sound-bus";
+import { useSoundOutput } from "./sound-output";
+import { DEFAULT_ROUND_SECONDS, useRoundSeconds } from "./round-settings";
+import { useSongPlayer } from "../hooks/useSongPlayer";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { RoundView } from "./round-view";
 import { seededShuffle } from "../../lib/shuffle";
@@ -46,8 +49,8 @@ export enum REVEAL_STATE {
 const KEEP_BEHIND = 1;
 const KEEP_AHEAD = 3;
 
-/** Each player's clock at the start of a duel. */
-export const ROUND_SECONDS = 45;
+/** Each player's clock at the start of a duel, unless the host changed it. */
+export const ROUND_SECONDS = DEFAULT_ROUND_SECONDS;
 
 export default function Round({
   category,
@@ -94,8 +97,16 @@ export default function Round({
 
   const [selectedExampleIndex, setSelectedExampleIndex] = useState(0);
 
-  const [challengerTimeLeft, setChallengerTimeLeft] = useState(ROUND_SECONDS);
-  const [defenderTimeLeft, setDefenderTimeLeft] = useState(ROUND_SECONDS);
+  // The host's clock length (presenter setting). Read again on START_ROUND,
+  // so a change made while this round waits to start still applies.
+  const [roundSeconds] = useRoundSeconds();
+  const roundSecondsRef = useRef(roundSeconds);
+  useEffect(() => {
+    roundSecondsRef.current = roundSeconds;
+  }, [roundSeconds]);
+  const [maxTime, setMaxTime] = useState(roundSeconds);
+  const [challengerTimeLeft, setChallengerTimeLeft] = useState(roundSeconds);
+  const [defenderTimeLeft, setDefenderTimeLeft] = useState(roundSeconds);
 
   const [currentTurn, setCurrentTurn] = useState<"challenger" | "defender">();
 
@@ -121,10 +132,29 @@ export default function Round({
   );
 
   // Song categories: the clip is audible only while someone is guessing it.
-  // The presenter plays it (see sound-bus.ts); this just drives the
-  // equalizer animation on screen.
+  // Whichever window is the sound output plays it (see sound-output.ts);
+  // here it also drives the equalizer animation on screen.
   const songPlaying =
     currentTurn != null && revealExampleName === REVEAL_STATE.NOT_REVEALED;
+  const [soundOutput] = useSoundOutput();
+  const playsSongsHere = soundOutput === "projector";
+  const songs = useSongPlayer({
+    examples: playsSongsHere ? examples : [],
+    index: selectedExampleIndex,
+    playing: playsSongsHere && songPlaying,
+  });
+  // A refused song is retried on the next click in this window (the
+  // "click to enable sound" prompt).
+  const unlockSongs = songs.unlock;
+  useEffect(() => {
+    if (!songs.blocked) return;
+    window.addEventListener("pointerdown", unlockSongs, true);
+    window.addEventListener("keydown", unlockSongs, true);
+    return () => {
+      window.removeEventListener("pointerdown", unlockSongs, true);
+      window.removeEventListener("keydown", unlockSongs, true);
+    };
+  }, [songs.blocked, unlockSongs]);
 
   useEffect(() => {
     revealExampleNameRef.current = revealExampleName;
@@ -305,10 +335,11 @@ export default function Round({
 
   // The handlers change identity on every example, but the subscription must
   // not: it is held in a ref so the effect below can run exactly once.
-  const handlers = useRef({ onPass, onReveal, onRoundFinish });
+  const replaySong = songs.replay;
+  const handlers = useRef({ onPass, onReveal, onRoundFinish, replaySong });
   useEffect(() => {
-    handlers.current = { onPass, onReveal, onRoundFinish };
-  }, [onRoundFinish, onPass, onReveal]);
+    handlers.current = { onPass, onReveal, onRoundFinish, replaySong };
+  }, [onRoundFinish, onPass, onReveal, replaySong]);
 
   useEffect(() => {
     // This previously returned its cleanup from inside the message listener
@@ -320,10 +351,15 @@ export default function Round({
 
     const onMessage = (event: MessageEvent) => {
       switch (event.data.type) {
-        case PROJECTOR_MESSAGE_TYPE.START_ROUND:
+        case PROJECTOR_MESSAGE_TYPE.START_ROUND: {
+          const seconds = roundSecondsRef.current;
+          setMaxTime(seconds);
+          setChallengerTimeLeft(seconds);
+          setDefenderTimeLeft(seconds);
           setIntro("ready");
           setRevealExampleName(REVEAL_STATE.NOT_REVEALED);
           break;
+        }
         case PROJECTOR_MESSAGE_TYPE.FINISH_ROUND:
           handlers.current.onRoundFinish(event.data.forceWin);
           break;
@@ -333,9 +369,12 @@ export default function Round({
         case PROJECTOR_MESSAGE_TYPE.REVEAL_ROUND:
           handlers.current.onReveal();
           break;
-        case PROJECTOR_MESSAGE_TYPE.PING:
         case PROJECTOR_MESSAGE_TYPE.REPLAY_SONG:
-          // Handled by the projector page / the presenter's song player.
+          // A no-op unless the songs play in this window.
+          handlers.current.replaySong();
+          break;
+        case PROJECTOR_MESSAGE_TYPE.PING:
+          // Handled by the projector page.
           break;
         default:
           console.warn("Unknown message type", event.data.type);
@@ -468,7 +507,7 @@ export default function Round({
       defenderName={defender.person}
       challengerTime={challengerTimeLeft}
       defenderTime={defenderTimeLeft}
-      maxTime={ROUND_SECONDS}
+      maxTime={maxTime}
       currentTurn={currentTurn}
       answer={
         answerRevealed && current

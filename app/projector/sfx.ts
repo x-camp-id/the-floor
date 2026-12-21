@@ -10,6 +10,18 @@ const audio = () => {
   return ctx;
 };
 
+/**
+ * Create/resume the audio context from inside a click handler, so the first
+ * synthesized sound isn't refused. Safe to call repeatedly.
+ */
+export function unlockSfx() {
+  try {
+    audio();
+  } catch {
+    // No Web Audio; the sounds will just stay silent.
+  }
+}
+
 function tone(
   freq: number,
   start: number,
