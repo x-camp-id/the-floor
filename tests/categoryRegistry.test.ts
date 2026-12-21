@@ -268,6 +268,7 @@ describe("song categories", () => {
   it.each([
     "Tebak Lagu",
     "Top Hits All Time",
+    "Top K-Pop All Time",
     "Top 50 Global Hits",
     "X-BLEND #10",
   ])(

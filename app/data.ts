@@ -278,6 +278,7 @@ export type Category =
   | "Video Games"
   | "Tebak Lagu"
   | "Top Hits All Time"
+  | "Top K-Pop All Time"
   | "Top 50 Global Hits"
   | "X-BLEND #10"
   ;
@@ -2837,6 +2838,618 @@ const TebakLaguCategory: CategoryMetadata = {
           "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5d/f2/58/5df2581f-d231-24af-51c5-ae4bd33c441d/190295109165.jpg/600x600bb.jpg",
       },
       alternatives: [],
+    },
+  ],
+};
+
+/**
+ * The 50 biggest K-pop songs of all time -- a hand-picked list across the
+ * eras (Wonder Girls and BIGBANG to NewJeans and aespa), one original Korean
+ * release each. Previews from the iTunes Search API.
+ */
+const TopKPopAllTimeCategory: CategoryMetadata = {
+  name: "Top K-Pop All Time",
+  folder: "top-k-pop-all-time",
+  examples: [
+    {
+      name: "Gangnam Style",
+      artist: "PSY",
+      audio: {
+        itunesId: 1445144527,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/53/c6/0053c6f7-6342-7a3d-37c5-60b896948bdb/mzaf_10727579274479911915.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7c/52/87/7c5287bc-818f-55ed-e607-08b052963632/12UMGIM50914.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["강남스타일"],
+    },
+    {
+      name: "Dynamite",
+      artist: "BTS",
+      audio: {
+        itunesId: 1627575419,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/06/1e/43061eb6-9052-60da-7e95-aed315c0b34c/mzaf_2639750113226374892.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f7/68/9c/f7689ce3-6d41-60cd-62d2-57a91ddf5b9d/196922067341_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Butter",
+      artist: "BTS",
+      audio: {
+        itunesId: 1627575769,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/80/c8/46/80c84615-efb7-b538-d818-226cf7803358/mzaf_11498582023380901573.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f7/68/9c/f7689ce3-6d41-60cd-62d2-57a91ddf5b9d/196922067341_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Boy With Luv",
+      artist: "BTS ft. Halsey",
+      audio: {
+        itunesId: 1599172208,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/8d/84/0b8d84e5-5273-ae21-0c6e-591af6097294/mzaf_16252906211188582302.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/40/d4/93/40d493e3-ac9e-1746-8d4c-f380f27c97cb/193483706238_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Boy With Love","작은 것들을 위한 시"],
+    },
+    {
+      name: "DNA",
+      artist: "BTS",
+      audio: {
+        itunesId: 1598730623,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d4/09/d0/d409d0b1-b411-4f5e-838f-f83e886a0931/mzaf_4091230585279402671.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ff/00/2c/ff002c29-6da9-1a26-16b3-282a73180366/192562871591_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Fake Love",
+      artist: "BTS",
+      audio: {
+        itunesId: 1598730630,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/d4/c9/0bd4c96a-42f9-ba5b-61ae-b892eedc07bb/mzaf_13192440704264218610.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ff/00/2c/ff002c29-6da9-1a26-16b3-282a73180366/192562871591_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Spring Day",
+      artist: "BTS",
+      audio: {
+        itunesId: 1596529381,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ba/76/d5/ba76d586-0dac-c800-f08d-467aef7dc9c0/mzaf_12707603572181808804.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ce/fb/eb/cefbebd4-d53b-8d6c-33cf-2ee55408bd79/8804775077494_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["봄날"],
+    },
+    {
+      name: "Blood Sweat & Tears",
+      artist: "BTS",
+      audio: {
+        itunesId: 1596532481,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c6/38/53/c63853cb-ac99-bcd7-2aae-32c89e75a618/mzaf_13843048239119273956.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/71/43/02/714302d0-a9d6-5d03-4967-c3c2c23df962/8804775073618_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Blood Sweat and Tears","피 땀 눈물"],
+    },
+    {
+      name: "Idol",
+      artist: "BTS",
+      audio: {
+        itunesId: 1598730980,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ed/66/e4/ed66e4b9-85a6-931b-d9f7-cd6728ca4ef5/mzaf_7284917574445292460.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ff/00/2c/ff002c29-6da9-1a26-16b3-282a73180366/192562871591_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "DDU-DU DDU-DU",
+      artist: "BLACKPINK",
+      audio: {
+        itunesId: 1551479993,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/55/1e/1a/551e1aca-9847-6730-9c3f-3297ae3605b8/mzaf_5850823266050053080.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5e/5d/c3/5e5dc3a6-797b-dee5-9f51-2dcbf447c48e/19UMGIM05046.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Ddu Du Ddu Du","뚜두뚜두"],
+    },
+    {
+      name: "Kill This Love",
+      artist: "BLACKPINK",
+      audio: {
+        itunesId: 1551479992,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/22/d1/92/22d1925f-3638-4cba-c638-7195b2778d5e/mzaf_15469869816076925795.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d6/2a/db/d62adbe1-6994-581c-b3b2-aeacafa35c1d/19UMGIM30819.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "How You Like That",
+      artist: "BLACKPINK",
+      audio: {
+        itunesId: 1533894669,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8f/b2/b1/8fb2b1a2-2498-9490-82f8-0226abfa9dc9/mzaf_9379484322617408629.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c3/64/46/c364465f-6271-8aae-93a8-b9979d2befe5/20UMGIM82075.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Pink Venom",
+      artist: "BLACKPINK",
+      audio: {
+        itunesId: 1639174482,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ad/b1/5f/adb15f40-9ec1-a74e-e089-9457c56f6b79/mzaf_11352619383618142718.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/72/48/88/72488832-558c-fcba-4aa0-03d88dc79eb3/22UMGIM87808.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "As If It's Your Last",
+      artist: "BLACKPINK",
+      audio: {
+        itunesId: 1251249891,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/32/06/72/3206723c-410f-9612-04b3-cde384fd0738/mzaf_17471377313065427233.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0b/d6/6e/0bd66efc-caba-41e0-7d84-c92e925b1d94/as_if_its_your_last.jpg/600x600bb.jpg",
+      },
+      alternatives: ["마지막처럼"],
+    },
+    {
+      name: "Good Day",
+      artist: "IU",
+      audio: {
+        itunesId: 409076748,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/12/de/86/12de86be-3968-e309-f4da-3e624ec4ff49/mzaf_11516704482831655132.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6d/2e/c9/6d2ec954-d8d8-b26a-1a8f-def6026815c5/mzi.orccormf.jpg/600x600bb.jpg",
+      },
+      alternatives: ["좋은 날"],
+    },
+    {
+      name: "Gee",
+      artist: "Girls' Generation",
+      audio: {
+        itunesId: 854911644,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/04/e6/bb/04e6bbf7-fb5f-dfde-efea-c1ae60e206f6/mzaf_5800170755931136448.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/6e/c6/186ec634-8a11-959d-12f5-47ac99f551ce/asset.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Tell Me",
+      artist: "Wonder Girls",
+      audio: {
+        itunesId: 1698697000,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/bf/38/94bf3871-23bb-8ace-8c33-24698a68adb0/mzaf_16914621104785353681.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9c/f6/bb/9cf6bb20-1217-299b-795f-dab1a344b450/8804775027727_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Nobody",
+      artist: "Wonder Girls",
+      audio: {
+        itunesId: 1699171680,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/8e/ef/8b8eef3e-ee1e-23ab-951a-fa29f4b70a48/mzaf_11412424461222179962.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4b/6a/5e/4b6a5ed9-be10-aa8f-1140-ceef633a22eb/8804775031021_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Fantastic Baby",
+      artist: "BIGBANG",
+      audio: {
+        itunesId: 940055010,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fb/65/39/fb653909-7a9d-4efc-20a4-d8b3e19afcfe/mzaf_13486826467440723222.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/27/7c/6f/277c6f11-970b-9984-f447-d2964c89ee9c/dj.npuvapqi.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Bang Bang Bang",
+      artist: "BIGBANG",
+      audio: {
+        itunesId: 1313176083,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/24/38/ec/2438ecc2-0771-6cef-c35f-57966425d0c9/mzaf_4471959493015191793.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5b/9b/8e/5b9b8ef2-998e-1210-8454-dfebfbf6271c/BB_COVER_IMAGE_4000.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Lies",
+      artist: "BIGBANG",
+      audio: {
+        itunesId: 1330947216,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/9d/99/b99d9963-93c6-9362-25f7-7c94dcbe7d42/mzaf_11316938010418266906.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/80/7e/de/807edef3-53a7-41aa-47d0-2c9fc5c16045/KakaoTalk_Photo_2018-01-03-19-36-56.jpg/600x600bb.jpg",
+      },
+      alternatives: ["거짓말"],
+    },
+    {
+      name: "Haru Haru",
+      artist: "BIGBANG",
+      audio: {
+        itunesId: 1346470976,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/be/3a/b6be3ad7-1162-4914-2330-abc7bd6c74a1/mzaf_2003389308504124525.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/b9/9e/94/b99e9493-030c-5f73-b5c8-e69de5b04a6d/edit_3rd.jpg/600x600bb.jpg",
+      },
+      alternatives: ["하루하루"],
+    },
+    {
+      name: "I Am the Best",
+      artist: "2NE1",
+      audio: {
+        itunesId: 1445168940,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/76/6a/52/766a5271-b18a-7e9f-5ccf-24522a40804e/mzaf_18055857784712556486.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/48/3e/fe/483efe97-21b7-f5d2-a9fb-7c42b79d572a/00602547185242.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["내가 제일 잘 나가"],
+    },
+    {
+      name: "I Don't Care",
+      artist: "2NE1",
+      audio: {
+        itunesId: 1339060469,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/6e/2a/a06e2aa3-ada7-26ee-e3e0-f78443d828b6/mzaf_14548401311631111456.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ad/54/17/ad54177e-3f63-2e84-67f0-640627feeb97/8806384562958.jpg/600x600bb.jpg",
+      },
+      alternatives: ["아파"],
+    },
+    {
+      name: "Sorry, Sorry",
+      artist: "Super Junior",
+      audio: {
+        itunesId: 854890251,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/41/83/14/418314c8-75b8-a609-0206-57e55a77a7e3/mzaf_870384710444515739.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/d4/f5/55/d4f555bb-e12d-807d-2c12-f8817f0fa6e7/asset.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Sorry Sorry"],
+    },
+    {
+      name: "Growl",
+      artist: "EXO",
+      audio: {
+        itunesId: 854908245,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/4a/33/5c4a33ea-7ac7-e4f7-3416-7f7f64f2f26f/mzaf_13482719509545056838.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3a/10/77/3a1077bc-cfb4-dc63-eb69-bf8bc7d7245e/asset.jpg/600x600bb.jpg",
+      },
+      alternatives: ["으르렁"],
+    },
+    {
+      name: "Love Shot",
+      artist: "EXO",
+      audio: {
+        itunesId: 1446231541,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/b5/0d/70b50d39-ec5f-8774-5af5-07f45b9db1a6/mzaf_18100303014437396047.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/41/9a/62/419a621b-bd1a-c9ba-2c77-fe3b233a33b4/EXO_DC.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Cheer Up",
+      artist: "TWICE",
+      audio: {
+        itunesId: 1555389973,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/50/30/3d5030a5-41ef-aaeb-0bf4-0c7bad2a75ba/mzaf_2690744486775202166.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7d/46/66/7d4666f3-1dec-c3ae-e81c-1efef0ae5d6b/00602508870033_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "TT",
+      artist: "TWICE",
+      audio: {
+        itunesId: 1555401122,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/47/46/d2/4746d202-db33-8a12-7b0a-294b7ad8179a/mzaf_3164023858517556590.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0e/c5/67/0ec5678b-9070-ac48-f01d-c8af72b92d01/00602508870064_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Fancy",
+      artist: "TWICE",
+      audio: {
+        itunesId: 1555390187,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e4/f5/f7/e4f5f7d3-ffff-70e6-69a5-eb8e9263327d/mzaf_3167851399749861261.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/03/76/e6/0376e6f9-f6d8-68f7-ae85-1a4ef17002aa/00602508875229_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "What is Love?",
+      artist: "TWICE",
+      audio: {
+        itunesId: 1555390083,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/29/e2/1129e2b9-2d59-c3bf-9242-982aa012cb95/mzaf_2107069738025586373.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/7e/41/69/7e4169e8-8358-27ff-66b4-1564ec800abd/00602508875137_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["What is Love"],
+    },
+    {
+      name: "Bad Boy",
+      artist: "Red Velvet",
+      audio: {
+        itunesId: 1341259542,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/29/91/862991b4-d7a7-434a-9679-8a180ab28d4f/mzaf_16840933156895189706.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e2/36/4b/e2364b01-f3f9-c67f-7194-81854a14e540/dj.lcmtrdtw.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Psycho",
+      artist: "Red Velvet",
+      audio: {
+        itunesId: 1491888506,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/01/0d/cb/010dcb95-4d2e-c56d-66b6-aa32d244d604/mzaf_10666588273897692200.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/92/5d/da/925ddaf9-1108-ddc9-ce9c-34247d6ffce4/D-Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Red Flavor",
+      artist: "Red Velvet",
+      audio: {
+        itunesId: 1256504651,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/81/c7/8e81c706-8234-a843-334d-7f2b24ffe5e6/mzaf_2404903883864962137.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/9c/0f/10/9c0f107b-5c6a-eb24-c4f6-74661f5f19db/RV-DIGITAL_COVER.jpg/600x600bb.jpg",
+      },
+      alternatives: ["빨간 맛"],
+    },
+    {
+      name: "Super Shy",
+      artist: "NewJeans",
+      audio: {
+        itunesId: 1692686518,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/0c/47/a00c4790-3bbe-c669-fc8b-d8779508b512/mzaf_4170831274187670095.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/63/e5/e2/63e5e2e4-829b-924d-a1dc-8058a1d69bd4/196922462702_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Hype Boy",
+      artist: "NewJeans",
+      audio: {
+        itunesId: 1635469851,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/f3/08/85f30899-e93c-35e2-4742-df57fc2d3552/mzaf_14134842621180071043.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Ditto",
+      artist: "NewJeans",
+      audio: {
+        itunesId: 1657231962,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/72/66/8572665a-d35f-ce5d-43c5-9ae4b69b4b46/mzaf_2317272666428796662.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/f6/29/42/f629426e-92fe-535c-cbe4-76e70850819b/196922287107_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "OMG",
+      artist: "NewJeans",
+      audio: {
+        itunesId: 1659513445,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a7/d4/4a/a7d44a6d-0044-36dc-4061-a90fb469c849/mzaf_14382190698601624004.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/48/96/08/4896085e-b550-cb0a-3e5b-1f203521cb82/196922265464_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Love Dive",
+      artist: "IVE",
+      audio: {
+        itunesId: 1616804152,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/71/d4/b171d4a4-0446-b7d6-d778-7de6ee31f779/mzaf_13755854455583478875.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/67/f8/16/67f8164a-bfc2-f29b-e241-800426a968ef/cover_KM0015013_1.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "I AM",
+      artist: "IVE",
+      audio: {
+        itunesId: 1680047366,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7d/58/dc/7d58dcfe-20ae-643e-d160-2bbb49628383/mzaf_15653119750983230833.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/3a/23/b7/3a23b7f4-0b43-df9d-b7e4-14f992443324/197188335663.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Next Level",
+      artist: "aespa",
+      audio: {
+        itunesId: 1567326688,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/43/1e/0a/431e0a24-2c04-e738-2632-87462a20984d/mzaf_3158159453623406671.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/8d/ac/608dacc2-d6d6-462d-26f0-d693e4364751/artwork.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Supernova",
+      artist: "aespa",
+      audio: {
+        itunesId: 1773694544,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f6/cc/58/f6cc5863-c60a-caac-e7f8-bd66b414a917/mzaf_8631809138360097160.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/7e/e0/507ee09f-ccfd-1e3c-af90-ca5e92b1221b/00888735949869_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Antifragile",
+      artist: "LE SSERAFIM",
+      audio: {
+        itunesId: 1647830390,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9c/5b/33/9c5b33cb-f6c0-1cf5-61c4-ac465bce2b7b/mzaf_16974808219393622487.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c8/79/da/c879dadf-db1e-95a5-caf5-b18c7c81d2b6/192641874413_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Queencard",
+      artist: "(G)I-DLE",
+      audio: {
+        itunesId: 1802620989,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/45/40/a5/4540a5a8-906d-718e-6681-86c8b4c0c019/mzaf_1989940222119268016.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7b/59/56/7b59565a-c6bd-a615-9cc2-955cb8481dfb/8804775254703.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Seven",
+      artist: "Jung Kook ft. Latto",
+      audio: {
+        itunesId: 1709555102,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/87/fc/7c/87fc7ced-ace9-2ec4-2e8a-c9a64c841a15/mzaf_3965990725450677139.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/86/78/b4/8678b4b3-2341-7239-b6cb-bcfdaef0e4e0/196922656545_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "APT.",
+      artist: "ROSÉ & Bruno Mars",
+      audio: {
+        itunesId: 1773452221,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/15/38/7a1538f3-f41a-a2eb-0f24-8eb6712ee043/mzaf_7740628412097685267.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/1a/7d/2d1a7d91-587e-0ceb-d434-327bd66d9e86/075679628312.jpg/600x600bb.jpg",
+      },
+      alternatives: ["APT","Apateu"],
+    },
+    {
+      name: "God's Menu",
+      artist: "Stray Kids",
+      audio: {
+        itunesId: 1608257484,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/67/b5/a867b513-b087-a390-e9b1-350febedc14e/mzaf_16854150010543181420.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/51/d8/58/51d858b1-94df-2047-d2b4-0378ca0cd9db/192641939440_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: ["神메뉴","Gods Menu"],
+    },
+    {
+      name: "Wannabe",
+      artist: "ITZY",
+      audio: {
+        itunesId: 1608253214,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ac/3b/4e/ac3b4ed6-eedb-58a3-9dd1-f3ae260d6bb3/mzaf_6540732533273065104.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/40/b0/1a/40b01aff-1aa6-5dda-4263-00384501ae35/192641939570_Cover.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Very Nice",
+      artist: "SEVENTEEN",
+      audio: {
+        itunesId: 1130828898,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9a/e9/7a/9ae97a20-1d23-7e32-6250-348bc30c24a5/mzaf_16842603062944248890.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/32/cb/c4/32cbc434-82b9-6b8e-8cc8-752b554b49f9/cover-.jpg/600x600bb.jpg",
+      },
+      alternatives: ["아주 NICE"],
+    },
+    {
+      name: "Ring Ding Dong",
+      artist: "SHINee",
+      audio: {
+        itunesId: 854916106,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ca/10/fd/ca10fd6f-aa22-f664-7a60-9daf7c69d10e/mzaf_3998207225984436680.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6c/44/90/6c449066-229a-775c-9f9d-5ece1be8adc6/asset.jpg/600x600bb.jpg",
+      },
+      alternatives: ["링딩동"],
     },
   ],
 };
@@ -12334,6 +12947,7 @@ export const CATEGORY_METADATA: Record<Category, CategoryMetadata> = {
   "EU Flags": EuropeanFlagsCategory,
   "Tebak Lagu": TebakLaguCategory,
   "Top Hits All Time": TopHitsAllTimeCategory,
+  "Top K-Pop All Time": TopKPopAllTimeCategory,
   "Top 50 Global Hits": Top50GlobalHitsCategory,
   "X-BLEND #10": XBlend10Category,
 };
