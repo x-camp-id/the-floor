@@ -279,6 +279,7 @@ export type Category =
   | "Tebak Lagu"
   | "Top Hits All Time"
   | "Top K-Pop All Time"
+  | "Top Rock All Time"
   | "Top 50 Global Hits"
   | "X-BLEND #10"
   ;
@@ -3450,6 +3451,618 @@ const TopKPopAllTimeCategory: CategoryMetadata = {
           "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6c/44/90/6c449066-229a-775c-9f9d-5ece1be8adc6/asset.jpg/600x600bb.jpg",
       },
       alternatives: ["링딩동"],
+    },
+  ],
+};
+
+/**
+ * The 50 biggest rock songs of all time -- a hand-picked list from the
+ * Stones and Led Zeppelin through Nirvana to The Killers, studio
+ * recordings only. Previews from the iTunes Search API.
+ */
+const TopRockAllTimeCategory: CategoryMetadata = {
+  name: "Top Rock All Time",
+  folder: "top-rock-all-time",
+  examples: [
+    {
+      name: "Bohemian Rhapsody",
+      artist: "Queen",
+      audio: {
+        itunesId: 6781080934,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/b7/14/bbb714e5-8d2f-dc88-8773-67b19d71178b/mzaf_6782698911866218823.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/15/c7/55/15c755bc-7603-3ce3-e243-e59f1f9863ea/602527724171.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Stairway to Heaven",
+      artist: "Led Zeppelin",
+      audio: {
+        itunesId: 580708180,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/e9/c8/a2e9c8fb-e282-9e9d-b5f9-d44fadb07e1e/mzaf_13939222705716798166.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/5c/15/9b/5c159b27-95ca-b9a7-84e3-28e795fffd39/dj.kvkrpptq.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Smells Like Teen Spirit",
+      artist: "Nirvana",
+      audio: {
+        itunesId: 1440783625,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/49/4e/65494e02-b6d3-26d8-6b0c-9bd98dcf4d5d/mzaf_7665413316386155700.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/95/fd/b9/95fdb9b2-6d2b-92a6-97f2-51c1a6d77f1a/00602527874609.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Hotel California",
+      artist: "Eagles",
+      audio: {
+        itunesId: 635770202,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/7d/84/7b7d84d1-52e9-7fac-0a4b-8fde4dc5acaa/mzaf_3506302354204978680.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/88/16/2c/88162c3d-46db-8321-61f3-3a47404cfe76/075596050920.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Sweet Child O' Mine",
+      artist: "Guns N' Roses",
+      audio: {
+        itunesId: 1377813701,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a5/82/2d/a5822d67-2e65-fe95-511e-1f785d23e5cc/mzaf_8619467974951398014.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a0/4d/c4/a04dc484-03cc-02aa-fa82-5334fcb4bc16/18UMGIM24878.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Sweet Child of Mine"],
+    },
+    {
+      name: "Back in Black",
+      artist: "AC/DC",
+      audio: {
+        itunesId: 574050602,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/08/2e/ac/082eac8c-1d0e-f72f-7b37-b8e037ff1579/mzaf_7587164327744022409.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1e/14/58/1e145814-281a-58e0-3ab1-145f5d1af421/886443673441.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Highway to Hell",
+      artist: "AC/DC",
+      audio: {
+        itunesId: 574044008,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d0/54/a9/d054a909-fe00-757a-b5fb-3760ea7cdf13/mzaf_15087080229874880055.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b9/c8/ef/b9c8ef42-bbc9-64df-11f8-717571f6730f/886443673458.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "(I Can't Get No) Satisfaction",
+      artist: "The Rolling Stones",
+      audio: {
+        itunesId: 1440743544,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ee/4d/28/ee4d28cd-a465-1334-2863-efda9ea9669b/mzaf_8440807812349084607.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/6b/8c/5b/6b8c5bc2-cbf3-5d48-ac10-565dd728802b/13ABKIM00023.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Satisfaction","I Cant Get No Satisfaction"],
+    },
+    {
+      name: "Paint It Black",
+      artist: "The Rolling Stones",
+      audio: {
+        itunesId: 1440765582,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/82/a9/36/82a936f6-cc74-9df6-bf75-19c1483b8e5b/mzaf_1315194188082064730.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/29/b7/81/29b781e5-3773-c87e-c6a8-82581e53d270/13ABKIM00053.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Paint It, Black"],
+    },
+    {
+      name: "Hey Jude",
+      artist: "The Beatles",
+      audio: {
+        itunesId: 1441133277,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/08/f5/3d08f5d7-1e0a-99d9-1085-d50ecc972bb9/mzaf_1689604474306790314.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a6/8b/65/a68b657c-cac6-68e6-3bde-b79d58fbc795/18UMGIM30762.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Come Together",
+      artist: "The Beatles",
+      audio: {
+        itunesId: 1441164430,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/65/7c/26657c20-9fec-56d6-55ff-61a76996f19b/mzaf_6128091568231335556.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/df/db/61/dfdb615d-47f8-06e9-9533-b96daccc029f/18UMGIM31076.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Like a Rolling Stone",
+      artist: "Bob Dylan",
+      audio: {
+        itunesId: 201281527,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/68/b1/a568b1af-ff36-c4c4-f8b4-f1ffe5484c3a/mzaf_7213634674974695928.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ff/c0/f8ffc056-55b4-2033-657d-32492d1eea25/827969239926.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Purple Haze",
+      artist: "Jimi Hendrix",
+      audio: {
+        itunesId: 344799464,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bf/ba/6a/bfba6aa6-40a8-f2f8-8246-2e51041fb0cf/mzaf_10404999512672940742.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/53/e9/b9/53e9b9f0-97f4-aac7-ee5b-12c2f2007ad3/884977413878.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Comfortably Numb",
+      artist: "Pink Floyd",
+      audio: {
+        itunesId: 1065976170,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/af/1b/39/af1b3957-d1d3-06c9-d547-633cb081b677/mzaf_3421307010114212683.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/17/ec/3e17ec6d-f980-c64f-19e0-a6fd8bbf0c10/886445635850.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Another Brick in the Wall",
+      artist: "Pink Floyd",
+      audio: {
+        itunesId: 1065975638,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8a/21/41/8a214193-f9e0-fbeb-aad5-6ca8b8420dbb/mzaf_2628810625325580575.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/17/ec/3e17ec6d-f980-c64f-19e0-a6fd8bbf0c10/886445635850.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Another Brick in the Wall Part 2"],
+    },
+    {
+      name: "We Will Rock You",
+      artist: "Queen",
+      audio: {
+        itunesId: 6781081101,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/d6/93/00d69397-069a-bdf9-0d26-f57938f7a3e3/mzaf_10850117933157782438.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/15/c7/55/15c755bc-7603-3ce3-e243-e59f1f9863ea/602527724171.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Don't Stop Me Now",
+      artist: "Queen",
+      audio: {
+        itunesId: 6781076300,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/40/50/3140509d-9cef-c30d-e43a-a378e4a54f7e/mzaf_11975090620603363209.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b0/28/a7/b028a7a4-9e6f-62fb-bce2-103a633449a9/602527717678.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Dont Stop Me Now"],
+    },
+    {
+      name: "Livin' on a Prayer",
+      artist: "Bon Jovi",
+      audio: {
+        itunesId: 1422955211,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/15/30/75153020-b7c4-7958-8907-4aa1b965dc24/mzaf_2377504467597068152.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/40/16/3e/40163e24-6985-b785-d4ea-cbae07d74812/06UMGIM05422.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Living on a Prayer"],
+    },
+    {
+      name: "Don't Stop Believin'",
+      artist: "Journey",
+      audio: {
+        itunesId: 169003415,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/e9/54/0fe95410-dc38-8696-0259-f61d869e9fca/mzaf_13616088119456591905.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/71/2d/61/712d617d-f4a4-5904-1b11-d4b4b45c47c5/828768588925.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Dont Stop Believing"],
+    },
+    {
+      name: "Born to Run",
+      artist: "Bruce Springsteen",
+      audio: {
+        itunesId: 1045058681,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/75/d7/7b75d7ab-1884-b4f1-2977-24baea23a75d/mzaf_2829269432544331189.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/a6/a6/53/a6a65331-d20b-53b5-766a-0c79c78f1e73/886445412307.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Baba O'Riley",
+      artist: "The Who",
+      audio: {
+        itunesId: 1440815872,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/6f/90/796f90c2-53e0-ff1d-5390-950867f4c61e/mzaf_6971851313570303821.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4e/d5/19/4ed519ca-3f8b-65ee-eb21-89d5c6a0b44e/00602547140265.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Teenage Wasteland"],
+    },
+    {
+      name: "Smoke on the Water",
+      artist: "Deep Purple",
+      audio: {
+        itunesId: 1099335223,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/94/17/2a941713-19fc-1f9c-05ac-ed94771785db/mzaf_15446383104230611946.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/09/70/d0/0970d0fa-a46d-049b-125c-d131171fce1c/603497877393.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Paranoid",
+      artist: "Black Sabbath",
+      audio: {
+        itunesId: 785232521,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/be/9d/07/be9d07a7-0e2b-7973-a503-87e12c564d22/mzaf_11577128408735924283.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/be/27/91/be279120-2285-16c6-c7ba-9d6643d4a948/075992732727.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Enter Sandman",
+      artist: "Metallica",
+      audio: {
+        itunesId: 1572051818,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/53/8a/fc/538afc1c-b9cd-24ab-b401-2fa8c81abc46/mzaf_3160131754964321707.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2e/94/95/2e9495d7-dfe3-ddc8-87ef-6ef797a60218/850007452056.png/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Nothing Else Matters",
+      artist: "Metallica",
+      audio: {
+        itunesId: 1572046444,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/3d/f7/d43df7ae-a9fc-6f17-cee8-46c20348bdd3/mzaf_5684199236885023822.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/9e/80/1b/9e801b06-67fa-0990-2d15-85480ad3cd46/850007452025.png/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Welcome to the Jungle",
+      artist: "Guns N' Roses",
+      audio: {
+        itunesId: 1377813288,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/60/0d/c5/600dc586-7fcc-f435-26be-751ad11c7692/mzaf_4053810104755384420.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a0/4d/c4/a04dc484-03cc-02aa-fa82-5334fcb4bc16/18UMGIM24878.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "November Rain",
+      artist: "Guns N' Roses",
+      audio: {
+        itunesId: 1440896193,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/6b/0c/676b0cc6-2f6e-555a-b4f1-a514ab21adb4/mzaf_10772491023997849447.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/6a/e2/1f/6ae21fa9-c897-3be1-2967-50eefae22b93/06UMGIM05041.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Dream On",
+      artist: "Aerosmith",
+      audio: {
+        itunesId: 1658644941,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f8/96/43/f89643b7-3efa-9f43-0a78-394abf12864b/mzaf_3399344087154345151.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/e2/87/d9/e287d987-7b92-7749-737f-b5b8a6913f88/22UM1IM38560.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Free Bird",
+      artist: "Lynyrd Skynyrd",
+      audio: {
+        itunesId: 1423285462,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8b/f3/20/8bf3209b-c5ce-55fa-1320-b915e1cc9d7b/mzaf_17498709224846484637.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/80/dc/13/80dc136a-ba3d-a13e-f2ce-5c3c43960efe/06UMGIM04103.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Sweet Home Alabama",
+      artist: "Lynyrd Skynyrd",
+      audio: {
+        itunesId: 1413948381,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3c/6d/b5/3c6db5f7-9d5f-0207-f0ae-c64a70ffd186/mzaf_17818188901638567993.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cc/ff/39/ccff392e-ec9d-1ffd-6c1b-d21978bca939/06UMGIM02061.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Wonderwall",
+      artist: "Oasis",
+      audio: {
+        itunesId: 1517447333,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/16/93/ab16933c-6203-3db9-9da9-513ff1c8496d/mzaf_16993612140334549994.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/04/92/e0/0492e08b-cbcc-9969-9ad6-8f5a0888068c/5051961007107.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Mr. Brightside",
+      artist: "The Killers",
+      audio: {
+        itunesId: 1440891171,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/a0/30/c3a03008-17c5-aa29-6c6a-5e757ccdbaa5/mzaf_6073120660767081787.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/64/9c/11649c80-2066-dba8-77a9-df7eecae26c1/17UM1IM06937.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Mister Brightside"],
+    },
+    {
+      name: "Seven Nation Army",
+      artist: "The White Stripes",
+      audio: {
+        itunesId: 1533513537,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/2d/58/fe2d587f-6344-3fb3-43f7-d318a6253dcc/mzaf_16825320951570507954.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/07/25/09/0725098a-09f4-f240-e551-94384a590371/886448799009.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Under the Bridge",
+      artist: "Red Hot Chili Peppers",
+      audio: {
+        itunesId: 945581840,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9b/5b/76/9b5b76af-214c-82c9-2dae-5971e3bb25ba/mzaf_12325461313798845398.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2b/2b/56/2b2b564c-e21e-bd40-a8cf-cb47dedcb7df/093624932147.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Californication",
+      artist: "Red Hot Chili Peppers",
+      audio: {
+        itunesId: 945575413,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fc/1a/01/fc1a01fe-375d-5cb2-93ef-55a693524abe/mzaf_6269587594887308656.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4c/86/1d/4c861dab-5428-f3b7-8068-82bb69db5e89/093624932130.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Zombie",
+      artist: "The Cranberries",
+      audio: {
+        itunesId: 1828830887,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/bb/65/35bb6532-1abe-59e4-9ced-8bee2742ea24/mzaf_15102830936602294569.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/77/a3/a377a309-8e52-f787-2250-2b34d320bf7b/25UMGIM64146.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Creep",
+      artist: "Radiohead",
+      audio: {
+        itunesId: 1097862231,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/91/07/a1/9107a13f-9179-34a9-89d6-a9569777195c/mzaf_9360083878255871917.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/78/a4/ec/78a4ec7b-c6d6-c9c8-441b-660486e56a89/634904077969.png/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Basket Case",
+      artist: "Green Day",
+      audio: {
+        itunesId: 1160082180,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/2b/fe/d32bfe59-ce6f-2130-7445-589be60c4b17/mzaf_14529423277593289725.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/88/83/e7/8883e74b-1b7c-0725-09de-21e4e00d54b5/093624915713.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Boulevard of Broken Dreams",
+      artist: "Green Day",
+      audio: {
+        itunesId: 1161539476,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/9a/fb/469afb85-6a00-c96d-c235-949baa7ce758/mzaf_8692192130778653752.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0e/17/f0/0e17f011-aadf-d4d1-1c7e-b61ce39f968b/093624947301.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "In the End",
+      artist: "Linkin Park",
+      audio: {
+        itunesId: 528437613,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0c/ad/c0/0cadc05e-846a-b090-c7e9-6017df2e0ab5/mzaf_1775739195432502696.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/f0/31/b2/f031b2b2-bcf0-6102-426f-e0b2c7437415/dj.vrgpwamf.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Numb",
+      artist: "Linkin Park",
+      audio: {
+        itunesId: 1668485735,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/ea/16/00ea1695-8ee1-ebaa-79b0-d8d56e0dda5f/mzaf_16900478597778225676.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/bb/66/49/bb664991-467a-4e91-120c-17808b222eb9/093624856634_01.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Everlong",
+      artist: "Foo Fighters",
+      audio: {
+        itunesId: 362133505,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/25/c7/3525c700-8776-5b4d-fdd2-7754b26c7fbf/mzaf_10256655135081434791.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/68/f5/86/68f586ca-a375-9965-a864-9e227e77ef5b/884977570328.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Black",
+      artist: "Pearl Jam",
+      audio: {
+        itunesId: 425465351,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a7/98/a4/a798a4a2-dc88-1dcc-8afa-c14998734b1c/mzaf_8383293445281438560.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e0/e1/7c/e0e17cf0-62e5-6312-f3df-2462960cc8f1/884977724745.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Jump",
+      artist: "Van Halen",
+      audio: {
+        itunesId: 976832495,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/fa/f1/89faf128-b7de-808a-6893-4fc730dcfbe4/mzaf_10903024022773138434.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/79/98/f7/7998f761-20e0-aa8e-4fb2-190062af1638/603497894161.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Eye of the Tiger",
+      artist: "Survivor",
+      audio: {
+        itunesId: 254685026,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/fa/9e/fefa9edd-c023-4d1c-1012-08bfb0ec69e6/mzaf_4651653238471209843.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f9/02/8f/f9028f63-7a55-235e-f789-1e8946430fa2/614223201122.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Kashmir",
+      artist: "Led Zeppelin",
+      audio: {
+        itunesId: 580708059,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/3e/53/0f3e5399-7fe8-7831-dc72-13498e72cf9c/mzaf_3019794265282233519.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/82/6c/5d/826c5d66-67b7-62f2-4d78-dd3c7b415e08/dj.pifhrvpa.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Rock and Roll All Nite",
+      artist: "KISS",
+      audio: {
+        itunesId: 1440854356,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ac/db/cc/acdbcceb-d067-058c-70a0-e6c84c3f3bdb/mzaf_4893608575402832057.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/5a/82/dc/5a82dc38-bbaf-0444-a928-5e851bd07d78/14UMGIM16164.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: ["Rock and Roll All Night"],
+    },
+    {
+      name: "Thunderstruck",
+      artist: "AC/DC",
+      audio: {
+        itunesId: 575998661,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/cb/bb/11cbbbcc-49f3-11e2-cbe9-9f8c02ce390f/mzaf_13150709707479713449.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/bb/a2/f0/bba2f0d7-4d9e-c617-d49e-3ae02fd5d440/dj.xbkfgllk.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Africa",
+      artist: "Toto",
+      audio: {
+        itunesId: 185717604,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/3d/07/bb3d07a3-b3af-2c99-5c9f-eb72796268c2/mzaf_11871467005041854011.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/69/ce/d2/69ced240-07a7-2a04-bbab-2afbacf30809/074643772822.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
+    },
+    {
+      name: "Losing My Religion",
+      artist: "R.E.M.",
+      audio: {
+        itunesId: 1422693816,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/ee/70/06ee70ca-c0f6-783c-1935-e0be0f3228d4/mzaf_1437283987200939868.plus.aac.p.m4a",
+        artworkUrl:
+          "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/d4/9c/f6/d49cf63f-a412-5737-9392-1576c297b475/00888072396272.rgb.jpg/600x600bb.jpg",
+      },
+      alternatives: [],
     },
   ],
 };
@@ -12948,6 +13561,7 @@ export const CATEGORY_METADATA: Record<Category, CategoryMetadata> = {
   "Tebak Lagu": TebakLaguCategory,
   "Top Hits All Time": TopHitsAllTimeCategory,
   "Top K-Pop All Time": TopKPopAllTimeCategory,
+  "Top Rock All Time": TopRockAllTimeCategory,
   "Top 50 Global Hits": Top50GlobalHitsCategory,
   "X-BLEND #10": XBlend10Category,
 };
