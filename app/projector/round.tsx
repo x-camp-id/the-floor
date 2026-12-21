@@ -104,9 +104,9 @@ export default function Round({
   useEffect(() => {
     roundSecondsRef.current = roundSeconds;
   }, [roundSeconds]);
-  const [maxTime, setMaxTime] = useState(roundSeconds);
-  const [challengerTimeLeft, setChallengerTimeLeft] = useState(roundSeconds);
-  const [defenderTimeLeft, setDefenderTimeLeft] = useState(roundSeconds);
+  const [startedMaxTime, setMaxTime] = useState(roundSeconds);
+  const [challengerClock, setChallengerTimeLeft] = useState(roundSeconds);
+  const [defenderClock, setDefenderTimeLeft] = useState(roundSeconds);
 
   const [currentTurn, setCurrentTurn] = useState<"challenger" | "defender">();
 
@@ -116,6 +116,14 @@ export default function Round({
   const [revealExampleName, setRevealExampleName] = useState<REVEAL_STATE>(
     REVEAL_STATE.NOT_STARTED
   );
+
+  // Until Start Round the clocks just show the current setting, so a change
+  // made on the presenter while this round waits shows up on both screens
+  // right away. START_ROUND copies it into the clocks for real.
+  const notStarted = revealExampleName === REVEAL_STATE.NOT_STARTED;
+  const maxTime = notStarted ? roundSeconds : startedMaxTime;
+  const challengerTimeLeft = notStarted ? roundSeconds : challengerClock;
+  const defenderTimeLeft = notStarted ? roundSeconds : defenderClock;
 
   const revealExampleNameRef = useRef(revealExampleName);
   const selectedExampleIndexRef = useRef(selectedExampleIndex);
