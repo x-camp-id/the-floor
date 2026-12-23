@@ -32,7 +32,7 @@ export function Demo() {
   );
 }
 
-export default function DemoPage({ params }: { params: Promise<any> }) {
+export default function DemoPage() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <Demo />

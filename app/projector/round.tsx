@@ -16,7 +16,7 @@ import {
 } from "../presenter/page";
 import { emitSound, emitSoundAndWait } from "./sound-bus";
 import { useSoundOutput } from "./sound-output";
-import { DEFAULT_ROUND_SECONDS, useRoundSeconds } from "./round-settings";
+import { useRoundSeconds } from "./round-settings";
 import { useSongPlayer } from "../hooks/useSongPlayer";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { RoundView } from "./round-view";
@@ -49,9 +49,6 @@ export enum REVEAL_STATE {
  */
 const KEEP_BEHIND = 1;
 const KEEP_AHEAD = 3;
-
-/** Each player's clock at the start of a duel, unless the host changed it. */
-export const ROUND_SECONDS = DEFAULT_ROUND_SECONDS;
 
 export default function Round({
   category,

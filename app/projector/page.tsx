@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { CategoryId, FLOOR_DATA, FloorData, GameDetails } from "../data";
+import { CategoryId, FloorData, GameDetails } from "../data";
 import { categoryDisplayName } from "../categories/registry";
 import { WinScreen } from "./win-screen";
 import { HostPreparing } from "./host-preparing";
@@ -362,7 +362,7 @@ function ProjectorSound() {
   );
 }
 
-export default function ProjectorPage({ params }: { params: Promise<any> }) {
+export default function ProjectorPage() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <Projector />

@@ -404,13 +404,7 @@ function PresenterTimer({
   );
 }
 
-export default function PresenterPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<any>;
-  searchParams: Promise<any>;
-}) {
+export default function PresenterPage() {
   const [selectedFloorPiece] = useLocalStorage<FloorData | undefined>(
     "the-floor-selected-floor-piece",
     undefined
@@ -434,18 +428,6 @@ export default function PresenterPage({
     GameDetails | undefined
   >("the-floor-data", undefined);
   const [hasResumedLiveGame, setHasResumedLiveGame] = useState(false);
-
-  // Game setup state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [newPlayerName, setNewPlayerName] = useState("");
-  const [newPlayerCategory, setNewPlayerCategory] = useState<
-    CategoryId | undefined
-  >(undefined);
-  const [editPlayerName, setEditPlayerName] = useState("");
-  const [editPlayerCategory, setEditPlayerCategory] = useState<
-    CategoryId | undefined
-  >(undefined);
 
   const [demoDetails, setDemoDetails] = useState<{
     category: CategoryId;
