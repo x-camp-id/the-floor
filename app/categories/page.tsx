@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   type AudioExample,
-  Category,
   CATEGORY_METADATA,
   type CategoryId,
   ImageExample,
@@ -12,7 +11,7 @@ import {
 import FloorPageLayout from "../components/FloorPageLayout";
 import FloorButton from "../components/FloorButton";
 import Link from "next/link";
-import { curatedImageSrc, isAudioExample, isDailyCategoryId } from "./registry";
+import { categoryTypeLabel, curatedImageSrc, curatedListName, listAvailableCuratedCategoryIds, isAudioExample, isDailyCategoryId } from "./registry";
 import { useCommunityCategories } from "./useCommunityCategories";
 
 /** What the browse view needs from either a curated category or a daily set. */
@@ -46,14 +45,14 @@ export default function CategoriesPage() {
           name: category.name,
         },
       ]);
-    const curated = (Object.keys(CATEGORY_METADATA) as Category[]).map(
+    const curated = listAvailableCuratedCategoryIds().map(
       (id): [CategoryId, BrowsableCategory] => [
         id,
         {
           daily: false,
           examples: CATEGORY_METADATA[id].examples,
           folder: CATEGORY_METADATA[id].folder,
-          name: id,
+          name: curatedListName(id),
         },
       ]
     );
@@ -61,9 +60,11 @@ export default function CategoriesPage() {
   }, [stored]);
 
   // Filter categories based on search query
-  const filteredCategories = [...browsable.keys()].filter((id) =>
-    browsable.get(id)!.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const typeOrder = { Audio: 0, Image: 1, Text: 2, Community: 3 };
+  const filteredCategories = [...browsable.keys()]
+    .filter((id) => browsable.get(id)!.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    .sort((a, b) => typeOrder[categoryTypeLabel(a, stored)] - typeOrder[categoryTypeLabel(b, stored)] ||
+      browsable.get(a)!.name.localeCompare(browsable.get(b)!.name));
 
   useEffect(() => {
     if (selectedCategory && containerRef) {
@@ -104,6 +105,15 @@ export default function CategoriesPage() {
                 Total Examples:
               </span>{" "}
               {examples.length}
+              {selected.name === "Jakarta Districts" && (
+                <span> · <a className="underline" href="/credits/jakarta-districts/CREDITS.txt">Map credits and source</a></span>
+              )}
+              {selected.name === "Name That Gen Z Star!" && (
+                <span> · <a className="underline" href="/credits/name-that-gen-z-star/photo-credits.csv" download>Photo credits and licenses</a></span>
+              )}
+              {(selectedCategory === "Tebak Idol K-Pop Cowo" || selectedCategory === "Tebak Idol K-Pop Cewe") && (
+                <span> · <a className="underline" href={selectedCategory === "Tebak Idol K-Pop Cowo" ? "/credits/tebak-idol-k-pop-cowo/CREDITS.txt" : "/credits/tebak-idol-k-pop-cewe/CREDITS.txt"}>Photo credits and licenses</a></span>
+              )}
               {selected.daily && (
                 <span className="text-white/60">
                   {" "}
@@ -206,6 +216,12 @@ export default function CategoriesPage() {
                       <audio
                         controls
                         preload="none"
+                        onPlay={(event) => {
+                          const current = event.currentTarget;
+                          containerRef?.querySelectorAll("audio").forEach((audio) => {
+                            if (audio !== current) audio.pause();
+                          });
+                        }}
                         src={item.audio.previewUrl}
                         className="w-full"
                       />
@@ -266,7 +282,7 @@ export default function CategoriesPage() {
                     });
                   }}
                 >
-                  <span className="text-center">{categoryData.name}</span>
+                  <span className="text-center">{`(${categoryTypeLabel(category, stored)}) ${categoryData.name}`}</span>
                   <span
                     className="text-xs font-normal"
                     style={{ color: "#00d4ff" }}

@@ -58,3 +58,7 @@ export function useHasUserActivation(): boolean {
     () => false
   );
 }
+
+export function useSoundMuted() {
+  return useLocalStorage<boolean>("the-floor-sound-muted", false);
+}

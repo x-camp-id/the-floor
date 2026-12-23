@@ -47,3 +47,7 @@ CLAUDE.md
 # community tool running without R2/Postgres -- see lib/community/config.ts
 /.community-dev/
 /public/community-dev/
+
+# deploy artifacts
+/.next-infra-backup-*/
+/*.log

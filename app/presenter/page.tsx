@@ -6,6 +6,7 @@ import {
   categoryDisplayName,
   isAudioExample,
   listSelectableCategories,
+  categoryTypeLabel,
   resolveCategory,
   type ResolvedExample,
 } from "../categories/registry";
@@ -15,8 +16,10 @@ import FloorButton from "../components/FloorButton";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { useLocalStorage } from "usehooks-ts";
 import Link from "next/link";
-import { getHighlightedFloorPieceCategories } from "../../lib/floor";
-import { useSoundHost } from "../projector/sound-bus";
+import { eligibleTargets, playerKey, sameTerritory } from "../../lib/floor-game";
+import Setup from "./setup";
+import { emitSound, useSoundHost } from "../projector/sound-bus";
+import { useSoundMuted } from "../projector/sound-output";
 import { type SoundOutput, useSoundOutput } from "../projector/sound-output";
 import {
   MAX_ROUND_SECONDS,
@@ -291,17 +294,7 @@ function PresenterFloor({
   categoryName: (id: CategoryId) => string;
   onSelect: (piece: FloorData) => void;
 }) {
-  const selectedIndex = pieces.findIndex(
-    (p) => p.person === selected?.person && p.category === selected?.category
-  );
-  const neighbours =
-    selectedIndex === -1
-      ? []
-      : getHighlightedFloorPieceCategories(
-          selectedIndex,
-          selected?.person ?? "",
-          pieces
-        ).filter((c) => c !== selected?.category);
+  const neighbours = selected ? eligibleTargets(pieces, selected) : [];
 
   return (
     <div className="flex flex-col gap-3">
@@ -312,8 +305,8 @@ function PresenterFloor({
       </p>
       <div className="grid grid-cols-4 gap-1">
         {pieces.map((piece, i) => {
-          const isSelected = i === selectedIndex;
-          const isNeighbour = neighbours.includes(piece.category);
+          const isSelected = !!selected && sameTerritory(piece, selected);
+          const isNeighbour = neighbours.includes(i);
           const clickable = !selected || isNeighbour;
           return (
             <button
@@ -499,6 +492,7 @@ export default function PresenterPage({
   // Game sound plays from this window unless the host routed it to the
   // projector -- see projector/sound-output.ts.
   const [soundOutput, setSoundOutput] = useSoundOutput();
+  const [muted, setMuted] = useSoundMuted();
   const playsSoundHere = soundOutput === "presenter";
   useSoundHost(playsSoundHere);
   const { count: projectorCount, audioUnlocked: projectorAudioUnlocked } =
@@ -512,6 +506,7 @@ export default function PresenterPage({
         projectors={projectorCount}
         projectorAudioUnlocked={projectorAudioUnlocked}
       />
+      <button type="button" onClick={() => setMuted(!muted)} className="rounded border px-3 py-2">{muted ? "Unmute all audio" : "Mute all audio"}</button>
       <RoundTimeSetting seconds={roundSeconds} onChange={setRoundSeconds} />
     </>
   );
@@ -559,6 +554,7 @@ export default function PresenterPage({
     channel.postMessage({
       category: piece.category,
       person: piece.person,
+      playerId: piece.playerId,
       type: PROJECTOR_MESSAGE_TYPE.SELECT_TILE,
     });
   };
@@ -572,6 +568,7 @@ export default function PresenterPage({
   };
 
   const triggerStartRound = () => {
+    emitSound("music-stop");
     channel.postMessage({ type: PROJECTOR_MESSAGE_TYPE.START_ROUND });
   };
 
@@ -642,6 +639,8 @@ export default function PresenterPage({
 
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || target?.isContentEditable || target?.closest("input, textarea, select, button, [contenteditable=true]")) return;
       // Only handle keyboard shortcuts when in round mode
       if (!roundDetails) return;
 
@@ -653,12 +652,14 @@ export default function PresenterPage({
         return;
       }
 
-      // Handle "1" key for Pass
-      if (event.key === "1") {
+      // 2 passes
+      if (event.key === "2") {
         if (canMarkAnswer(roundDetails)) {
           triggerPassRound();
         }
       }
+
+      if (event.code === "Space" && canMarkAnswer(roundDetails)) { event.preventDefault(); emitSound("incorrect-buzz"); }
 
       // "R" restarts the current song preview on the projector
       if (event.key === "r" || event.key === "R") {
@@ -667,8 +668,8 @@ export default function PresenterPage({
         }
       }
 
-      // Handle "2" key for Correct
-      if (event.key === "2") {
+      // 1 marks correct
+      if (event.key === "1") {
         if (canMarkAnswer(roundDetails)) {
           triggerRevealRound();
         }
@@ -681,310 +682,14 @@ export default function PresenterPage({
     };
   }, [roundDetails, playsSoundHere]);
 
-  // GAME SETUP
+  // The setup maintains its roster in sessionStorage; live play remains shared.
   if (gameDetails) {
-    // Get used categories to prevent duplicates
-    const usedCategories = new Set(gameDetails.data.map((p) => p.category));
-
-    // Filter players based on search query. Match on the display name so
-    // searching for a community category finds it by what's on screen rather
-    // than by its opaque id.
-    const filteredPlayers = gameDetails.data.filter((player) => {
-      const query = searchQuery.toLowerCase();
-      return (
-        player.person.toLowerCase().includes(query) ||
-        categoryDisplayName(player.category, communityCategories)
-          .toLowerCase()
-          .includes(query)
-      );
-    });
-
-    // Get available categories (not used by other players)
-    const getAvailableCategories = (currentCategory?: CategoryId) =>
-      listSelectableCategories(communityCategories).filter(
-        ({ id }) => !usedCategories.has(id) || id === currentCategory
-      );
-
-    const handleAddPlayer = () => {
-      if (!newPlayerName.trim() || newPlayerCategory === undefined) return;
-
-      // Check if category is already used
-      if (usedCategories.has(newPlayerCategory)) {
-        alert("This category is already assigned to another player!");
-        return;
-      }
-
-      const newPlayer: FloorData = {
-        person: newPlayerName.trim(),
-        category: newPlayerCategory,
-        hasPlayed: false,
-        isStillInTheGame: true,
-      };
-
-      setGameDetails({
-        data: [...gameDetails.data, newPlayer],
-      });
-
-      setNewPlayerName("");
-      setNewPlayerCategory(undefined);
-    };
-
-    const handleUpdatePlayer = (index: number) => {
-      if (!editPlayerName.trim() || editPlayerCategory === undefined) return;
-
-      // Check if category is already used by another player
-      const currentPlayer = gameDetails.data[index];
-      if (
-        editPlayerCategory !== currentPlayer.category &&
-        usedCategories.has(editPlayerCategory)
-      ) {
-        alert("This category is already assigned to another player!");
-        return;
-      }
-
-      const updatedData = [...gameDetails.data];
-      updatedData[index] = {
-        ...updatedData[index],
-        person: editPlayerName.trim(),
-        category: editPlayerCategory,
-      };
-
-      setGameDetails({ data: updatedData });
-      setEditingIndex(null);
-    };
-
-    const handleDeletePlayer = (index: number) => {
-      const updatedData = gameDetails.data.filter((_, i) => i !== index);
-      setGameDetails({ data: updatedData });
-      if (editingIndex === index) {
-        setEditingIndex(null);
-      }
-    };
-
-    const handleStartEdit = (index: number) => {
-      const player = gameDetails.data[index];
-      setEditPlayerName(player.person);
-      setEditPlayerCategory(player.category);
-      setEditingIndex(index);
-    };
-
-    const handleCancelEdit = () => {
-      setEditingIndex(null);
-      setEditPlayerName("");
-      setEditPlayerCategory(undefined);
-    };
-
-    return (
-      <FloorPageLayout>
-        <div className="p-8 md:p-20 flex flex-col gap-6 w-full max-w-7xl mx-auto">
-          <h3
-            className="text-4xl font-bold mb-4 glow-text"
-            style={{ color: "#00d4ff" }}
-          >
-            Game Setup
-          </h3>
-
-          {desktopPlayWarning}
-
-          {/* Search Bar */}
-          <div className="mb-4">
-            <input
-              type="text"
-              placeholder="Search players or categories..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-gray-900 text-white p-3 rounded-md border-2 border-[#00d4ff] focus:outline-none focus:ring-2 focus:ring-[#00d4ff] focus:ring-offset-2 focus:ring-offset-black"
-              style={{ boxShadow: "0 0 10px rgba(0, 212, 255, 0.3)" }}
-            />
-          </div>
-
-          {/* Add New Player Form */}
-          <div className="bg-gray-900/50 p-6 rounded-lg border-2 border-[#00d4ff] mb-6">
-            <h4
-              className="text-2xl font-bold mb-4 glow-text"
-              style={{ color: "#00d4ff" }}
-            >
-              Add New Player
-            </h4>
-            <div className="flex flex-col md:flex-row gap-4">
-              <input
-                type="text"
-                placeholder="Player name"
-                value={newPlayerName}
-                onChange={(e) => setNewPlayerName(e.target.value)}
-                className="flex-1 bg-gray-800 text-white p-3 rounded-md border-2 border-[#00d4ff] focus:outline-none focus:ring-2 focus:ring-[#00d4ff]"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleAddPlayer();
-                }}
-              />
-              <select
-                value={newPlayerCategory || ""}
-                onChange={(e) =>
-                  setNewPlayerCategory(e.target.value || undefined)
-                }
-                className="flex-1 bg-gray-800 text-white p-3 rounded-md border-2 border-[#00d4ff] focus:outline-none focus:ring-2 focus:ring-[#00d4ff]"
-              >
-                <option value="">Select category...</option>
-                {getAvailableCategories().map(({ id, name, source }) => (
-                  <option key={id} value={id}>
-                    {source === "community" ? `${name} (community)` : name}
-                  </option>
-                ))}
-              </select>
-              <FloorButton
-                variant="rectangular"
-                className="font-semibold"
-                onClick={handleAddPlayer}
-                disabled={
-                  !newPlayerName.trim() || newPlayerCategory === undefined
-                }
-              >
-                Add Player
-              </FloorButton>
-            </div>
-          </div>
-
-          {/* Players List */}
-          <div className="flex flex-col gap-4 mb-6">
-            <h4
-              className="text-2xl font-bold glow-text"
-              style={{ color: "#00d4ff" }}
-            >
-              Players ({gameDetails.data.length})
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto">
-              {filteredPlayers.length === 0 ? (
-                <div className="col-span-full text-center text-white/60 py-8">
-                  {searchQuery
-                    ? "No players found matching your search"
-                    : "No players added yet"}
-                </div>
-              ) : (
-                filteredPlayers.map((player, index) => {
-                  const actualIndex = gameDetails.data.indexOf(player);
-                  const isEditing = editingIndex === actualIndex;
-
-                  return (
-                    <div
-                      key={actualIndex}
-                      className="bg-gray-900/50 p-4 rounded-lg border-2 border-[#00d4ff] flex flex-col gap-3"
-                    >
-                      {isEditing ? (
-                        <>
-                          <input
-                            type="text"
-                            value={editPlayerName}
-                            onChange={(e) => setEditPlayerName(e.target.value)}
-                            className="bg-gray-800 text-white p-2 rounded-md border border-[#00d4ff] focus:outline-none focus:ring-2 focus:ring-[#00d4ff]"
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter")
-                                handleUpdatePlayer(actualIndex);
-                              if (e.key === "Escape") handleCancelEdit();
-                            }}
-                          />
-                          <select
-                            value={editPlayerCategory || ""}
-                            onChange={(e) =>
-                              setEditPlayerCategory(e.target.value || undefined)
-                            }
-                            className="bg-gray-800 text-white p-2 rounded-md border border-[#00d4ff] focus:outline-none focus:ring-2 focus:ring-[#00d4ff]"
-                          >
-                            {getAvailableCategories(player.category).map(
-                              ({ id, name, source }) => (
-                                <option key={id} value={id}>
-                                  {source === "community"
-                                    ? `${name} (community)`
-                                    : name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          <div className="flex gap-2">
-                            <FloorButton
-                              variant="rectangular"
-                              className="flex-1 text-sm font-semibold"
-                              onClick={() => handleUpdatePlayer(actualIndex)}
-                            >
-                              Save
-                            </FloorButton>
-                            <FloorButton
-                              variant="rectangular"
-                              className="flex-1 text-sm font-semibold"
-                              onClick={handleCancelEdit}
-                            >
-                              Cancel
-                            </FloorButton>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="flex flex-col gap-1">
-                            <p className="text-xl font-bold text-white">
-                              {player.person}
-                            </p>
-                            <p
-                              className="text-sm font-semibold"
-                              style={{ color: "#00d4ff" }}
-                            >
-                              {categoryDisplayName(
-                                player.category,
-                                communityCategories
-                              )}
-                            </p>
-                          </div>
-                          <div className="flex gap-2">
-                            <FloorButton
-                              variant="rectangular"
-                              className="flex-1 text-sm font-semibold"
-                              onClick={() => handleStartEdit(actualIndex)}
-                            >
-                              Edit
-                            </FloorButton>
-                            <FloorButton
-                              variant="rectangular"
-                              className="flex-1 text-sm font-semibold"
-                              onClick={() => handleDeletePlayer(actualIndex)}
-                            >
-                              Delete
-                            </FloorButton>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-end pt-4 border-t-2 border-[#00d4ff]/30">
-            <FloorButton
-              variant="rectangular"
-              className="font-bold text-lg w-full sm:w-auto"
-              onClick={() => setGameDetails(undefined)}
-            >
-              Cancel
-            </FloorButton>
-            <FloorButton
-              variant="rectangular"
-              className="font-bold text-lg w-full sm:w-auto"
-              onClick={() => {
-                if (gameDetails.data.length === 0) {
-                  alert("Please add at least one player to start the game!");
-                  return;
-                }
-                setLiveGameDetails(gameDetails);
-                setGameDetails(undefined);
-              }}
-              disabled={gameDetails.data.length === 0}
-            >
-              Start Game
-            </FloorButton>
-          </div>
-        </div>
-      </FloorPageLayout>
-    );
+    return <Setup onCancel={() => setGameDetails(undefined)} onStart={(game) => {
+      emitSound("music-opening");
+      setLiveGameDetails(game);
+      setGameDetails(undefined);
+      setHasResumedLiveGame(true);
+    }} />;
   }
 
   // DEMO SETUP
@@ -1012,9 +717,9 @@ export default function PresenterPage({
               style={{ boxShadow: "0 0 10px rgba(0, 212, 255, 0.3)" }}
             >
               {listSelectableCategories(communityCategories).map(
-                ({ id, name, source }) => (
+                ({ id, name }) => (
                   <option key={id} value={id}>
-                    {source === "community" ? `${name} (community)` : name}
+                    {`(${categoryTypeLabel(id, communityCategories)}) ${name}`}
                   </option>
                 )
               )}
@@ -1084,11 +789,11 @@ export default function PresenterPage({
                     <FloorButton
                       variant="rectangular"
                       className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                      onClick={() => triggerPassRound()}
-                      style={{ backgroundColor: "#dc2626", borderColor: "#fca5a5" }}
+                      onClick={() => triggerRevealRound()}
+                      style={{ backgroundColor: "#16a34a", borderColor: "#86efac" }}
                       disabled={!canMarkAnswer(roundDetails)}
                     >
-                      Pass{" "}
+                      Correct{" "}
                       <code className="ml-2 px-2 py-1 bg-black/30 rounded">
                         [1]
                       </code>
@@ -1096,15 +801,16 @@ export default function PresenterPage({
                     <FloorButton
                       variant="rectangular"
                       className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                      onClick={() => triggerRevealRound()}
-                      style={{ backgroundColor: "#16a34a", borderColor: "#86efac" }}
+                      onClick={() => triggerPassRound()}
+                      style={{ backgroundColor: "#dc2626", borderColor: "#fca5a5" }}
                       disabled={!canMarkAnswer(roundDetails)}
                     >
-                      Correct{" "}
+                      Pass{" "}
                       <code className="ml-2 px-2 py-1 bg-black/30 rounded">
                         [2]
                       </code>
                     </FloorButton>
+                    <FloorButton variant="rectangular" className="cursor-pointer font-bold text-lg" style={{ backgroundColor: "#ffffff", color: "#111827", borderColor: "#d1d5db" }} disabled={!canMarkAnswer(roundDetails)} onClick={() => emitSound("incorrect-buzz")}>Incorrect [Space]</FloorButton>
                     {roundDetails.example &&
                       isAudioExample(roundDetails.example) && (
                         <FloorButton
@@ -1205,6 +911,7 @@ export default function PresenterPage({
 
   if (liveGameDetails && !hasResumedLiveGame) {
     const players = liveGameDetails.data;
+    const playerCount = new Set(players.map(playerKey)).size;
     return (
       <FloorPageLayout>
         <div className="p-8 md:p-20 flex flex-col gap-6 max-w-3xl mx-auto">
@@ -1215,8 +922,9 @@ export default function PresenterPage({
             Resume Game in Progress?
           </h3>
           <p className="text-white/80">
-            We found a saved game with {players.length}{" "}
-            {players.length === 1 ? "player" : "players"}
+            We found a saved game with {playerCount}{" "}
+            {playerCount === 1 ? "player" : "players"} and {players.length}{" "}
+            {players.length === 1 ? "tile" : "tiles"}
             {players.length > 0 ? ":" : "."}
           </p>
           {players.length > 0 && (

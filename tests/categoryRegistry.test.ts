@@ -11,6 +11,7 @@ import {
   isImageExample,
   isTextExample,
   listSelectableCategories,
+  categoryTypeLabel,
   missingCommunityIds,
   resolveCategory,
   toCommunityCategory,
@@ -172,15 +173,20 @@ describe("listing categories for the host", () => {
     expect(firstCommunity).toBeGreaterThan(lastCurated);
     expect(listed.filter((c) => c.source === "community")).toHaveLength(2);
     expect(listed.filter((c) => c.source === "curated")).toHaveLength(
-      Object.keys(CATEGORY_METADATA).length
+      Object.keys(CATEGORY_METADATA).length - 16
     );
   });
 
   it("sorts each group by display name", () => {
-    for (const source of ["curated", "community"] as const) {
-      const names = listed.filter((c) => c.source === source).map((c) => c.name);
+    for (const type of ["Audio", "Image", "Text", "Community"] as const) {
+      const names = listed.filter((c) => categoryTypeLabel(c.id, community) === type).map((c) => c.name);
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     }
+    expect(categoryTypeLabel("Top K-Pop All Time")).toBe("Audio");
+    expect(categoryTypeLabel("Pop divas")).toBe("Image");
+    expect(categoryTypeLabel("Pop Music: Guess the Artist")).toBe("Text");
+    expect(categoryTypeLabel("daily:2026-12-21:1")).toBe("Audio");
+    expect(categoryTypeLabel("community:abc-123", community)).toBe("Community");
   });
 
   it("lists community categories under their name, not their id", () => {
@@ -194,6 +200,15 @@ describe("display names", () => {
     expect(
       categoryDisplayName(`${COMMUNITY_ID_PREFIX}abc-123`, community)
     ).toBe("Cursed Gas Station Snacks");
+  });
+
+  it.each([
+    ["Tebak Idol K-Pop Cowo", "Guess the Male K-Pop Idol"],
+    ["Tebak Idol K-Pop Cewe", "Guess the Female K-Pop Idol"],
+  ])("preserves saved id %s while displaying %s", (id, name) => {
+    expect(resolveCategory(id)?.id).toBe(id);
+    expect(categoryDisplayName(id)).toBe(name);
+    expect(listSelectableCategories().find((category) => category.id === id)?.name).toBe(name);
   });
 
   it("uses the key itself for curated ones", () => {

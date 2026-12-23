@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSoundMuted } from "../projector/sound-output";
 import {
   isAudioExample,
   type ResolvedAudioExample,
@@ -34,7 +35,13 @@ export function useSongPlayer({
   /** True while the current song should be audible. */
   playing: boolean;
 }) {
+  const [muted] = useSoundMuted();
+  playing = playing && !muted;
   const elements = useRef(new Map<number, HTMLAudioElement>());
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const indexRef = useRef(index);
+  indexRef.current = index;
   const hasAudio = examples.some(isAudioExample);
   const [blocked, setBlocked] = useState(false);
 
@@ -70,7 +77,9 @@ export function useSongPlayer({
         : example.audio.previewUrl;
       audio.addEventListener("ended", () => {
         audio.currentTime = start;
-        void audio.play().catch(() => {});
+        if (playingRef.current && indexRef.current === i && elements.current.get(i) === audio) {
+          void audio.play().catch(() => {});
+        }
       });
       elements.current.set(i, audio);
     }

@@ -164,9 +164,13 @@ describe("daily categories in the registry", () => {
     expect(resolved?.examples).toHaveLength(30);
   });
 
-  it("lists daily sets first, above the curated categories", () => {
+  it("lists daily sets among audio categories in alphabetical order", () => {
     const listed = listSelectableCategories(stored);
-    expect(listed[0]).toEqual({ id: daily.id, name: "Daily Music #1", source: "daily" });
+    const dailyIndex = listed.findIndex((item) => item.id === daily.id);
+    const animeIndex = listed.findIndex((item) => item.name === "Anime Openings");
+    expect(listed[dailyIndex]).toEqual({ id: daily.id, name: "Daily Music #1", source: "daily" });
+    expect(animeIndex).toBeGreaterThanOrEqual(0);
+    expect(animeIndex).toBeLessThan(dailyIndex);
   });
 
   it("knows which days a saved game still needs", () => {

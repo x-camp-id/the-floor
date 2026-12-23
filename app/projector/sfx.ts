@@ -3,6 +3,15 @@
  * All tunes here are original.
  */
 let ctx: AudioContext | null = null;
+const oscillators = new Set<OscillatorNode>();
+function track(osc: OscillatorNode) {
+  oscillators.add(osc);
+  osc.addEventListener("ended", () => oscillators.delete(osc), { once: true });
+}
+export function stopSfx() {
+  for (const osc of oscillators) { try { osc.stop(); } catch {} }
+  oscillators.clear();
+}
 
 const audio = () => {
   ctx ??= new AudioContext();
@@ -31,6 +40,7 @@ function tone(
 ) {
   const a = audio();
   const osc = a.createOscillator();
+  track(osc);
   const g = a.createGain();
   osc.type = type;
   osc.frequency.value = freq;
@@ -66,37 +76,5 @@ export function playFanfare() {
     tone(C5 / 4, 0.95, 1.4, "sine", 0.15);
   } catch (error) {
     console.warn("Failed to play fanfare", error);
-  }
-}
-
-/** Rising "whoosh" swell for an intro card. */
-export function playWhoosh() {
-  try {
-    const a = audio();
-    const osc = a.createOscillator();
-    const g = a.createGain();
-    const t = a.currentTime;
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(120, t);
-    osc.frequency.exponentialRampToValueAtTime(900, t + 0.5);
-    g.gain.setValueAtTime(0.001, t);
-    g.gain.exponentialRampToValueAtTime(0.08, t + 0.4);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-    osc.connect(g).connect(a.destination);
-    osc.start(t);
-    osc.stop(t + 0.65);
-  } catch (error) {
-    console.warn("Failed to play whoosh", error);
-  }
-}
-
-/** Bright two-note sting for revealing the category. */
-export function playSting() {
-  try {
-    tone(659.25, 0, 0.18, "triangle", 0.18);
-    tone(987.77, 0.12, 0.6, "triangle", 0.18);
-    tone(1318.5, 0.12, 0.6, "sine", 0.06);
-  } catch (error) {
-    console.warn("Failed to play sting", error);
   }
 }

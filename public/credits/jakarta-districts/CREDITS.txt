@@ -1,0 +1,68 @@
+CREDITS — Jakarta Districts
+================================
+
+These quiz maps were redrawn for the category. They were not downloaded as finished maps.
+District names are omitted from the images so the answer is not revealed.
+File names 001.jpg–044.jpg also do not contain the answer.
+
+Boundary source
+---------------
+District geometry: Badan Informasi Geospasial (BIG), 2026 Semester 1 edition
+(BATAS_WILAYAH / TASWIL, June 2026), via the processed dataset:
+  dmxsan/indonesia-admin-boundaries (https://github.com/dmxsan/indonesia-admin-boundaries)
+  Hugging Face: https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries
+  Tier: high-detail (~2.2 m), level 04-subdistricts, DKI Jakarta
+
+Required attribution: © Badan Informasi Geospasial (BIG).
+The boundaries are indicative and are not a legal reference.
+Raw BIG data is not resold; this package contains only derived quiz map images.
+
+Answers follow the official DKI Jakarta district list (Kemendagri), 44 districts:
+5 administrative cities + Thousand Islands Administrative Regency.
+
+Map list
+--------
+[001.jpg] Kepulauan Seribu Utara — Kepulauan Seribu — kode 31.01.01
+[002.jpg] Kepulauan Seribu Selatan — Kepulauan Seribu — kode 31.01.02
+[003.jpg] Gambir — Jakarta Pusat — kode 31.71.01
+[004.jpg] Sawah Besar — Jakarta Pusat — kode 31.71.02
+[005.jpg] Kemayoran — Jakarta Pusat — kode 31.71.03
+[006.jpg] Senen — Jakarta Pusat — kode 31.71.04
+[007.jpg] Cempaka Putih — Jakarta Pusat — kode 31.71.05
+[008.jpg] Menteng — Jakarta Pusat — kode 31.71.06
+[009.jpg] Tanah Abang — Jakarta Pusat — kode 31.71.07
+[010.jpg] Johar Baru — Jakarta Pusat — kode 31.71.08
+[011.jpg] Penjaringan — Jakarta Utara — kode 31.72.01
+[012.jpg] Tanjung Priok — Jakarta Utara — kode 31.72.02
+[013.jpg] Koja — Jakarta Utara — kode 31.72.03
+[014.jpg] Cilincing — Jakarta Utara — kode 31.72.04
+[015.jpg] Pademangan — Jakarta Utara — kode 31.72.05
+[016.jpg] Kelapa Gading — Jakarta Utara — kode 31.72.06
+[017.jpg] Cengkareng — Jakarta Barat — kode 31.73.01
+[018.jpg] Grogol Petamburan — Jakarta Barat — kode 31.73.02
+[019.jpg] Taman Sari — Jakarta Barat — kode 31.73.03
+[020.jpg] Tambora — Jakarta Barat — kode 31.73.04
+[021.jpg] Kebon Jeruk — Jakarta Barat — kode 31.73.05
+[022.jpg] Kalideres — Jakarta Barat — kode 31.73.06
+[023.jpg] Palmerah — Jakarta Barat — kode 31.73.07
+[024.jpg] Kembangan — Jakarta Barat — kode 31.73.08
+[025.jpg] Tebet — Jakarta Selatan — kode 31.74.01
+[026.jpg] Setiabudi — Jakarta Selatan — kode 31.74.02
+[027.jpg] Mampang Prapatan — Jakarta Selatan — kode 31.74.03
+[028.jpg] Pasar Minggu — Jakarta Selatan — kode 31.74.04
+[029.jpg] Kebayoran Lama — Jakarta Selatan — kode 31.74.05
+[030.jpg] Cilandak — Jakarta Selatan — kode 31.74.06
+[031.jpg] Kebayoran Baru — Jakarta Selatan — kode 31.74.07
+[032.jpg] Pancoran — Jakarta Selatan — kode 31.74.08
+[033.jpg] Jagakarsa — Jakarta Selatan — kode 31.74.09
+[034.jpg] Pesanggrahan — Jakarta Selatan — kode 31.74.10
+[035.jpg] Matraman — Jakarta Timur — kode 31.75.01
+[036.jpg] Pulo Gadung — Jakarta Timur — kode 31.75.02
+[037.jpg] Jatinegara — Jakarta Timur — kode 31.75.03
+[038.jpg] Kramat Jati — Jakarta Timur — kode 31.75.04
+[039.jpg] Pasar Rebo — Jakarta Timur — kode 31.75.05
+[040.jpg] Cakung — Jakarta Timur — kode 31.75.06
+[041.jpg] Duren Sawit — Jakarta Timur — kode 31.75.07
+[042.jpg] Makasar — Jakarta Timur — kode 31.75.08
+[043.jpg] Ciracas — Jakarta Timur — kode 31.75.09
+[044.jpg] Cipayung — Jakarta Timur — kode 31.75.10

@@ -266,11 +266,30 @@ export const resolveCategory = (
  * sets on top where they're easy to find, then curated, then community, each
  * group alphabetical -- the order the presenter's dropdown shows.
  */
+// Preserve existing labels for other curated categories while these ids remain stable.
+export const curatedListName = (id: Category): string =>
+  id === "Tebak Idol K-Pop Cowo" || id === "Tebak Idol K-Pop Cewe"
+    ? CATEGORY_METADATA[id].name
+    : id;
+
+// Hidden from new games, but retained in metadata for existing saved games.
+export const UNAVAILABLE_CURATED_CATEGORIES = new Set<Category>([
+  "Chicago tourist stuff", "States", "MLB Teams", "NFL Teams", "NHL Teams",
+  "Thanksgiving", "Spirit Halloween Catalogue", "Airport Codes", "Fair foods",
+  "Fast food chains", "Comedians", "Reality tv shows", "Brand slogans",
+  "Holidays", "Broadway shows", "NBA Teams",
+]);
+
+export const listAvailableCuratedCategoryIds = (): Category[] =>
+  (Object.keys(CATEGORY_METADATA) as Category[]).filter(
+    (id) => !UNAVAILABLE_CURATED_CATEGORIES.has(id)
+  );
+
 export const listSelectableCategories = (
   community: Readonly<Record<string, CommunityCategory>> = {}
 ): Array<{ id: CategoryId; name: string; source: CategorySource }> => {
-  const curated = (Object.keys(CATEGORY_METADATA) as Category[])
-    .map((id) => ({ id: id as CategoryId, name: id, source: "curated" as const }))
+  const curated = listAvailableCuratedCategoryIds()
+    .map((id) => ({ id: id as CategoryId, name: curatedListName(id), source: "curated" as const }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const stored = Object.values(community).map((category) => ({
@@ -283,11 +302,27 @@ export const listSelectableCategories = (
   const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name);
 
-  return [
-    ...stored.filter((c) => c.source === "daily").sort(byName),
-    ...curated,
-    ...stored.filter((c) => c.source === "community").sort(byName),
-  ];
+  const typeOrder = { Audio: 0, Image: 1, Text: 2, Community: 3 };
+  // Keep empty snapshots resolvable for saved games, but never offer them for play.
+  return [...stored, ...curated].filter(({ id }) =>
+    (resolveCategory(id, community)?.examples.length ?? 0) > 0
+  ).sort((a, b) =>
+    typeOrder[categoryTypeLabel(a.id, community)] - typeOrder[categoryTypeLabel(b.id, community)] || byName(a, b)
+  );
+};
+
+/** Display type without changing the underlying category ID. */
+export const categoryTypeLabel = (
+  id: CategoryId,
+  stored: Readonly<Record<string, CommunityCategory>> = {}
+): "Audio" | "Image" | "Text" | "Community" => {
+  if (isDailyCategoryId(id)) return "Audio";
+  if (isCommunityCategoryId(id)) return "Community";
+  const category = resolveCategory(id, stored);
+  const example = category?.examples[0];
+  if (example && isAudioExample(example)) return "Audio";
+  if (example && isTextExample(example)) return "Text";
+  return "Image";
 };
 
 /**

@@ -11,14 +11,15 @@ import { CategoryId, FLOOR_DATA, FloorData, GameDetails } from "../data";
 import { categoryDisplayName } from "../categories/registry";
 import { WinScreen } from "./win-screen";
 import { HostPreparing } from "./host-preparing";
-import { getHighlightedFloorPieceCategories } from "../../lib/floor";
+import { eligibleTargets, eligibleTerritory, markPlayerPlayed, mergeTerritories, playerKey, randomizerCandidates, samePlayer, sameTerritory } from "../../lib/floor-game";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
-import classNames from "classnames";
+import { FloorPiece } from "./floor-piece";
 import {
   PRESENTER_MESSAGE_TYPE,
   PROJECTOR_MESSAGE_TYPE,
 } from "../presenter/page";
 import Round from "./round";
+import { emitSound } from "./sound-bus";
 import { useLocalStorage } from "usehooks-ts";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { useSoundHost } from "./sound-bus";
@@ -65,11 +66,12 @@ export function Projector() {
   const { categories: communityCategories } = useCommunityCategories(inPlay);
 
   const [isRandomizing, setIsRandomizing] = useState(false);
+  const isRandomizingRef = useRef(false);
   // A practice round started from the presenter, outside any game.
   const [singleRound, setSingleRound] = useState<CategoryId | null>(null);
   // Handler for presenter tile clicks, kept in a ref so the channel
   // subscription below doesn't churn on every render. Assigned further down.
-  const tileHandler = useRef<(person: string, category: CategoryId) => void>(
+  const tileHandler = useRef<(person: string, category: CategoryId, playerId?: string) => void>(
     () => {}
   );
 
@@ -79,6 +81,10 @@ export function Projector() {
   }, []);
 
   const onRestart = useCallback(() => {
+    if (randomizeIntervalRef.current) clearInterval(randomizeIntervalRef.current);
+    if (randomizeTimeoutRef.current) clearTimeout(randomizeTimeoutRef.current);
+    isRandomizingRef.current = false;
+    setIsRandomizing(false);
     removeGameDetails();
     setSelectedFloorPiece(undefined);
     setRound(undefined);
@@ -88,7 +94,15 @@ export function Projector() {
   const randomizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const finalSelectedPieceRef = useRef<FloorData | null>(null);
 
+  useEffect(() => () => {
+    if (randomizeIntervalRef.current) clearInterval(randomizeIntervalRef.current);
+    if (randomizeTimeoutRef.current) clearTimeout(randomizeTimeoutRef.current);
+  }, []);
+
   const onRandomize = useCallback(() => {
+    if (isRandomizingRef.current || round) return;
+    isRandomizingRef.current = true;
+    emitSound("choosing-the-contestant");
     setIsRandomizing(true);
 
     // Clear any existing randomize timers
@@ -99,10 +113,11 @@ export function Projector() {
       clearTimeout(randomizeTimeoutRef.current);
     }
 
-    const unrandomizedPieces =
-      gameDetails?.data?.filter((piece) => !piece.hasPlayed) ?? [];
+    const unrandomizedPieces = randomizerCandidates(gameDetails?.data ?? []);
+    finalSelectedPieceRef.current = null;
 
     if (unrandomizedPieces.length === 0) {
+      isRandomizingRef.current = false;
       setIsRandomizing(false);
       return;
     }
@@ -131,21 +146,17 @@ export function Projector() {
 
       const finalPiece = finalSelectedPieceRef.current;
       if (finalPiece) {
-        setIsRandomizing(false);
         setGameDetails((prev) => {
           return {
             ...prev,
-            data:
-              prev?.data?.map((piece) => ({
-                ...piece,
-                hasPlayed:
-                  piece.person === finalPiece.person ? true : piece.hasPlayed,
-              })) ?? [],
+            data: markPlayerPlayed(prev?.data ?? [], finalPiece),
           };
         });
       }
+      isRandomizingRef.current = false;
+      setIsRandomizing(false);
     }, randomDuration);
-  }, [gameDetails, setSelectedFloorPiece, setGameDetails]);
+  }, [gameDetails, round, setSelectedFloorPiece, setGameDetails]);
 
   useEffect(() => {
     const channel = new BroadcastChannel("the-floor-projector");
@@ -161,7 +172,7 @@ export function Projector() {
           onRestart();
           break;
         case PROJECTOR_MESSAGE_TYPE.SELECT_TILE:
-          tileHandler.current(event.data.person, event.data.category);
+          tileHandler.current(event.data.person, event.data.category, event.data.playerId);
           break;
         case PROJECTOR_MESSAGE_TYPE.START_SINGLE_ROUND:
           setSingleRound(event.data.category);
@@ -184,115 +195,52 @@ export function Projector() {
 
     // Cleanup on unmount
     return () => {
-      if (randomizeIntervalRef.current) {
-        clearInterval(randomizeIntervalRef.current);
-      }
-      if (randomizeTimeoutRef.current) {
-        clearTimeout(randomizeTimeoutRef.current);
-      }
-
       channel.close();
     };
   }, [onRestart, onRandomize]);
 
-  const highlightedFloorPieceCategories = useMemo(() => {
-    const allSelectedFloorPieces =
-      gameDetails?.data
-        ?.map((piece: FloorData, index: number) => {
-          const isSameCategory =
-            piece.category === selectedFloorPiece?.category;
-          const isSamePerson = piece.person === selectedFloorPiece?.person;
-          const isValid = isSameCategory && isSamePerson;
+  const highlightedIndices = useMemo(() => selectedFloorPiece
+    ? eligibleTargets(gameDetails?.data ?? [], selectedFloorPiece) : [], [selectedFloorPiece, gameDetails]);
 
-          return isValid ? index : null;
-        })
-        .filter((index) => index != null) ?? [];
-
-    if (allSelectedFloorPieces.length === 0) return [];
-
-    const highlightedFloorPieceCategories = allSelectedFloorPieces
-      .flatMap((index) =>
-        getHighlightedFloorPieceCategories(
-          index,
-          selectedFloorPiece?.person ?? "",
-          gameDetails?.data ?? []
-        )
-      )
-      // Filter out selected piece if it's in the highlighted categories
-      .filter((category) => category !== selectedFloorPiece?.category);
-
-    return highlightedFloorPieceCategories;
-  }, [selectedFloorPiece, gameDetails]);
-
-  const onSelectOrMerge = (
-    winner: FloorData,
-    loser: FloorData,
-    newCategory: CategoryId
-  ) => {
-    const newWinnerPiece = {
-      ...winner,
-      hasPlayed: true,
-      category: newCategory,
-    };
-
-    const newFloorPieces =
-      gameDetails?.data?.map((piece: FloorData) => {
-        // Overwrite the newly selected floor piece with the winning one (existing piece for now)
-        if (
-          piece.category === loser.category &&
-          piece.person === loser.person
-        ) {
-          return newWinnerPiece;
-        }
-
-        if (
-          piece.category === winner.category &&
-          piece.person === winner.person
-        ) {
-          return newWinnerPiece;
-        }
-
-        return piece;
-      }) ?? [];
-
-    setGameDetails((prev) => {
-      return {
-        ...prev,
-        data: newFloorPieces,
-      };
-    });
-    setSelectedFloorPiece(newWinnerPiece);
+  const onSelectOrMerge = (winner: FloorData, loser: FloorData, newCategory: CategoryId) => {
+    if (!round || !gameDetails) return;
+    const pieces = mergeTerritories(gameDetails.data, round.challenger, round.defender, winner);
+    setGameDetails({ ...gameDetails, data: pieces });
+    const merged = pieces.find(p => samePlayer(p, winner) && p.category === newCategory);
+    setSelectedFloorPiece(merged ? eligibleTerritory(pieces, merged) : undefined);
     setRound(undefined);
   };
 
   const onStartRound = useCallback(
     (floorPiece: FloorData) => {
+      if (isRandomizingRef.current || round) return;
       if (selectedFloorPiece == null) {
-        setSelectedFloorPiece(floorPiece);
+        setSelectedFloorPiece(eligibleTerritory(gameDetails?.data ?? [], floorPiece));
         return;
       }
 
+      if (!eligibleTargets(gameDetails?.data ?? [], selectedFloorPiece).some(i => sameTerritory((gameDetails?.data ?? [])[i], floorPiece))) return;
       setRound({
         category: floorPiece.category,
         challenger: selectedFloorPiece,
         defender: floorPiece,
       });
     },
-    [selectedFloorPiece, setSelectedFloorPiece, setRound]
+    [selectedFloorPiece, setSelectedFloorPiece, setRound, gameDetails, round]
   );
 
   // Tile clicks from the presenter follow the same rules as clicking a tile
   // here: first pick a challenger, then only a highlighted neighbour.
   useEffect(() => {
-    tileHandler.current = (person, category) => {
-      if (isRandomizing || round) return;
+    tileHandler.current = (person, category, playerId) => {
+      if (isRandomizingRef.current || round) return;
       const piece = gameDetails?.data?.find(
-        (p) => p.person === person && p.category === category
+        (p) => p.person === person && p.category === category && (playerId ? p.playerId === playerId : !p.playerId)
       );
       if (!piece) return;
       if (
         selectedFloorPiece &&
-        !highlightedFloorPieceCategories.includes(piece.category)
+        !highlightedIndices.some(i => sameTerritory(gameDetails!.data[i], piece))
       )
         return;
       onStartRound(piece);
@@ -301,7 +249,7 @@ export function Projector() {
 
   const whoIsRemaining = useMemo(
     () =>
-      new Set(gameDetails?.data?.map((piece: FloorData) => piece.person) ?? []),
+      new Set(gameDetails?.data?.map(playerKey) ?? []),
     [gameDetails]
   );
 
@@ -339,7 +287,7 @@ export function Projector() {
   if (whoIsRemaining.size === 1) {
     return (
       <WinScreen
-        name={Array.from(whoIsRemaining)[0]}
+        name={gameDetails.data[0]?.person ?? ""}
         subtitle="takes the whole floor!"
         loop
       />
@@ -362,12 +310,9 @@ export function Projector() {
       <div className="grid grid-cols-4 grid-rows-9 h-full p-20 w-full">
         {gameDetails?.data?.map((floorPiece: FloorData, index: number) => {
           const isSameCategoryAndPerson =
-            selectedFloorPiece?.category === floorPiece.category &&
-            selectedFloorPiece?.person === floorPiece.person;
+            !!selectedFloorPiece && sameTerritory(selectedFloorPiece, floorPiece);
 
-          const isHighlighted = highlightedFloorPieceCategories.includes(
-            floorPiece.category
-          );
+          const isHighlighted = highlightedIndices.includes(index);
 
           return (
             <FloorPiece
@@ -387,52 +332,6 @@ export function Projector() {
         })}
       </div>
     </FloorPageLayout>
-  );
-}
-
-function FloorPiece({
-  floorPiece,
-  categoryName,
-  isSelected,
-  isRandomizing = false,
-  isHighlighted = isRandomizing,
-  onSelect,
-  selectedFloorPiece,
-}: {
-  floorPiece: FloorData;
-  /** Display name for the tile's category -- ids are opaque for community ones. */
-  categoryName: string;
-  /** Selected floor piece */
-  isSelected: boolean;
-  /** Highlighted floor piece surrounding the selected floor piece */
-  isHighlighted: boolean;
-
-  isRandomizing: boolean;
-  onSelect: (floorPiece: FloorData) => void;
-  selectedFloorPiece?: FloorData;
-}) {
-  const onClick = () => {
-    if (!isHighlighted && selectedFloorPiece) return;
-
-    onSelect(floorPiece);
-  };
-
-  return (
-    <button
-      className={classNames(
-        "flex flex-col items-center justify-center border border-white font-bold h-20 min-h-20",
-        {
-          "bg-blue-100 text-black": isSelected,
-          "bg-blue-400": isHighlighted,
-          "text-white": !isSelected && !isHighlighted,
-          "border-yellow-500 border-2": isHighlighted,
-        }
-      )}
-      onClick={onClick}
-    >
-      <p>{floorPiece.person}</p>
-      {(isSelected || isHighlighted) && !isRandomizing && <p>{categoryName}</p>}
-    </button>
   );
 }
 

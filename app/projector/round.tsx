@@ -14,7 +14,7 @@ import {
   PRESENTER_MESSAGE_TYPE,
   PROJECTOR_MESSAGE_TYPE,
 } from "../presenter/page";
-import { emitSound } from "./sound-bus";
+import { emitSound, emitSoundAndWait } from "./sound-bus";
 import { useSoundOutput } from "./sound-output";
 import { DEFAULT_ROUND_SECONDS, useRoundSeconds } from "./round-settings";
 import { useSongPlayer } from "../hooks/useSongPlayer";
@@ -26,7 +26,8 @@ import { IntroStage, RoundIntro } from "./round-intro";
 import { WinPopup } from "./win-popup";
 
 /** How long each intro card stays up before the next step, in ms. */
-const INTRO_MS: Record<IntroStage, number> = { category: 2600, ready: 1600 };
+// Allow the 6.06 s duel-intro cue to finish before countdown begins.
+const INTRO_MS: Record<IntroStage, number> = { category: 4500, ready: 1600 };
 
 export enum REVEAL_STATE {
   NOT_STARTED = "NOT_STARTED",
@@ -144,6 +145,14 @@ export default function Round({
   // here it also drives the equalizer animation on screen.
   const songPlaying =
     currentTurn != null && revealExampleName === REVEAL_STATE.NOT_REVEALED;
+  useEffect(() => {
+    emitSound(currentTurn && revealExampleName !== REVEAL_STATE.FINISHED ? "music-duel" : "music-main");
+  }, [currentTurn, revealExampleName === REVEAL_STATE.FINISHED]);
+  useEffect(() => {
+    emitSound(songPlaying && examples.some(isAudioExample) ? "music-preview-on" : "music-preview-off");
+    return () => emitSound("music-preview-off");
+  }, [songPlaying, examples]);
+  useEffect(() => () => { emitSound("music-preview-off"); emitSound("music-main"); }, []);
   const [soundOutput] = useSoundOutput();
   const playsSongsHere = soundOutput === "projector";
   const songs = useSongPlayer({
@@ -210,15 +219,15 @@ export default function Round({
   );
 
   const onNext = useCallback(
-    async (timeout: number = 1000) => {
-      await new Promise((resolve) => setTimeout(resolve, timeout));
+    async (wait: Promise<void>) => {
+      await wait;
 
       // A clock can run out while this timer waits (a pass leaves the clock
       // running for 3 s). Advancing then would reopen a finished round: Pass
       // and Correct come back, and a Correct hands the turn on, so the player
       // who ran out could still win on a 0-0 tie.
       if (revealExampleNameRef.current === REVEAL_STATE.FINISHED) {
-        return;
+        return false;
       }
 
       // Read the index as it is when the timer fires rather than when this
@@ -227,12 +236,14 @@ export default function Round({
       // showing the wrong picture for a frame.
       const current = selectedExampleIndexRef.current;
       if (examples.length - 1 === current) {
+        revealExampleNameRef.current = REVEAL_STATE.FINISHED;
         setRevealExampleName(REVEAL_STATE.FINISHED);
-        return;
+        return false;
       }
 
       setRevealExampleName(REVEAL_STATE.NOT_REVEALED);
       setSelectedExampleIndex(current + 1);
+      return true;
     },
     [examples]
   );
@@ -246,8 +257,8 @@ export default function Round({
     }
 
     setRevealExampleName(REVEAL_STATE.PASSED);
-    emitSound("incorrect-buzz");
-    await onNext(3000);
+    emitSound("pass-buzz");
+    await onNext(new Promise(resolve => setTimeout(resolve, 3000)));
   }, [currentTurn, onNext, revealExampleName]);
 
   const onReveal = useCallback(async () => {
@@ -256,24 +267,31 @@ export default function Round({
     }
 
     setRevealExampleName(REVEAL_STATE.REVEALED);
-    emitSound("correct-ding");
-    await onNext();
-    setCurrentTurn(currentTurn === "challenger" ? "defender" : "challenger");
+    const advanced = await onNext(emitSoundAndWait("correct-ding", 1000, 4000));
+    if (advanced) setCurrentTurn(currentTurn === "challenger" ? "defender" : "challenger");
   }, [currentTurn, onNext, revealExampleName]);
 
-  // "GET READY!" -> category card -> 3-2-1.
+  const introSound = useRef<Promise<void> | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
+  // "GET READY!" -> category card -> countdown.
   useEffect(() => {
     if (intro === null) return;
-    const timer = setTimeout(() => {
-      if (intro === "ready") {
-        setIntro("category");
-        return;
-      }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (intro === "ready") { setIntro("category"); return; }
+      await introSound.current;
+      if (cancelled) return;
       setIntro(null);
       setCountdown(3);
-      emitSound("countdown");
+      void emitSoundAndWait("countdown", 4000, 7000).then(() => {
+        if (!cancelled && mounted.current) { setCountdown(null); setCurrentTurn("challenger"); }
+      });
     }, INTRO_MS[intro]);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); /* countdown continues after intro unmounts */
+      if (intro === "ready") cancelled = true;
+    };
   }, [intro]);
 
   useEffect(() => {
@@ -281,11 +299,7 @@ export default function Round({
       return;
     }
 
-    if (countdown === 0) {
-      setCurrentTurn("challenger");
-      setCountdown(null);
-      return;
-    }
+    if (countdown <= 1) return;
 
     const timer = setTimeout(() => {
       setCountdown(countdown - 1);
@@ -302,6 +316,8 @@ export default function Round({
     // Set the ref as well as the state, so a next-picture timer that fires
     // before React re-renders already sees the round as finished.
     const finishOnTime = () => {
+      if (revealExampleNameRef.current === REVEAL_STATE.FINISHED) return;
+      emitSound("times-up");
       revealExampleNameRef.current = REVEAL_STATE.FINISHED;
       setRevealExampleName(REVEAL_STATE.FINISHED);
     };
@@ -364,6 +380,7 @@ export default function Round({
           setMaxTime(seconds);
           setChallengerTimeLeft(seconds);
           setDefenderTimeLeft(seconds);
+          introSound.current = emitSoundAndWait("round-duel-starts", 0, 9000);
           setIntro("ready");
           setRevealExampleName(REVEAL_STATE.NOT_REVEALED);
           break;

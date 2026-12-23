@@ -1,7 +1,5 @@
 "use client";
-import { useEffect } from "react";
 import FloorPageLayout from "../components/FloorPageLayout";
-import { emitSound } from "./sound-bus";
 
 const CSS = `
 @keyframes intro-zoom {
@@ -37,10 +35,6 @@ export function RoundIntro({
   challengerName: string;
   defenderName: string;
 }) {
-  useEffect(() => {
-    emitSound(stage === "ready" ? "whoosh" : "sting");
-  }, [stage]);
-
   return (
     <FloorPageLayout>
       <style>{CSS}</style>
