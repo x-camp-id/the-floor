@@ -7139,7 +7139,7 @@ const SpiritHalloweenCatalogueCategory: CategoryMetadata = {
 };
 
 const SuperherosCategory: CategoryMetadata = {
-  name: "Superheros",
+  name: "Superheroes",
   folder: "superheros",
   examples: [
     {

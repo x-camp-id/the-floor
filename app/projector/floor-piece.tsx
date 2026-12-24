@@ -33,7 +33,7 @@ export function FloorPiece({
     <button
       disabled={isRandomizing}
       className={classNames(
-        "flex flex-col items-center justify-center border border-white font-bold h-20 min-h-20",
+        "flex flex-col items-center justify-center border border-white font-bold leading-tight min-h-0 min-w-0 overflow-hidden p-2",
         {
           "bg-blue-100 text-black": isSelected,
           "bg-blue-400": isHighlighted,
@@ -43,8 +43,8 @@ export function FloorPiece({
       )}
       onClick={onClick}
     >
-      <p>{floorPiece.person}</p>
-      {(isSelected || isHighlighted) && !isRandomizing && <p>{categoryName}</p>}
+      <p className="max-w-full break-words">{floorPiece.person}</p>
+      {(isSelected || isHighlighted) && !isRandomizing && <p className="max-w-full break-words text-[0.6em]">{categoryName}</p>}
     </button>
   );
 }

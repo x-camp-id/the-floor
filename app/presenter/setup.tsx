@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FloorData, GameDetails } from "../data";
-import { categoryTypeLabel, listSelectableCategories } from "../categories/registry";
+import { listSelectableCategories } from "../categories/registry";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import { invalidSlotIndices, newPlayerId, reconcileSlots, restoreRoster, validRoster, validSetup, type Player, type Slot } from "../../lib/floor-setup";
+import CategoryOptions from "../components/CategoryOptions";
+import FloorButton from "../components/FloorButton";
 import FloorPageLayout from "../components/FloorPageLayout";
 
 const ROSTER_KEY = "the-floor-roster-v1";
-const button = "rounded border border-cyan-400 px-3 py-2 hover:bg-white/10 disabled:opacity-40";
 const input = "rounded border border-cyan-400 bg-gray-900 px-3 py-2 text-white";
 
 export default function Setup({ onCancel, onStart }: { onCancel: () => void; onStart: (game: GameDetails) => void }) {
@@ -30,6 +31,11 @@ export default function Setup({ onCancel, onStart }: { onCancel: () => void; onS
   }, []);
   useEffect(() => { if (ready) { try { sessionStorage.setItem(ROSTER_KEY, JSON.stringify(players)); } catch { /* Storage may be disabled. */ } } }, [players, ready]);
   const update = (id: string, change: Partial<Player>) => setPlayers(ps => ps.map(p => p.id === id ? { ...p, ...change } : p));
+  const addPlayer = () => {
+    if (!name.trim()) return;
+    setPlayers([...players, { id: newPlayerId(players), name: name.trim() }]);
+    setName("");
+  };
   const makeSlots = () => {
     if (!validRoster(players, tiles)) { setError("Enter at least two uniquely named players and 1–100 tiles per player."); return; }
     const next = reconcileSlots(players, tiles, slots ?? []);
@@ -55,17 +61,17 @@ export default function Setup({ onCancel, onStart }: { onCancel: () => void; onS
     <h1 className="text-4xl font-bold">Game Setup</h1>
     <p>Roster is saved for this browser session. Choose the number of independent tiles each player starts with.</p>
     {!assigning || !slots ? <>
-      <div className="flex gap-2"><input className={input} aria-label="New player name" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && name.trim()) { setPlayers([...players, { id: newPlayerId(players), name: name.trim() }]); setName(""); } }} /><button className={button} disabled={!name.trim()} onClick={() => { setPlayers([...players, { id: newPlayerId(players), name: name.trim() }]); setName(""); }}>Add player</button></div>
+      <div className="flex flex-wrap items-end gap-2"><label className="flex flex-col gap-1">Player name<input className={input} placeholder="Type a name" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") addPlayer(); }} /></label><FloorButton disabled={!name.trim()} onClick={addPlayer}>Add player</FloorButton></div>
       <label>Tiles per Player <input className={`${input} w-24`} aria-label="Tiles per Player" type="number" min={1} max={100} value={tiles} onChange={e => setTiles(Number(e.target.value))} /></label>
-      {players.map(p => <div key={p.id} className="flex flex-wrap items-center gap-2"><input className={input} aria-label="Player name" value={p.name} onChange={e => update(p.id, { name: e.target.value })} /><button className={button} onClick={() => setPlayers(players.filter(x => x.id !== p.id))}>Remove</button></div>)}
-      <button className={button} onClick={makeSlots}>Assign categories</button>
+      {players.map((p, i) => <div key={p.id} className="flex flex-wrap items-end gap-2"><label className="flex flex-col gap-1">Player {i + 1}<input className={input} value={p.name} onChange={e => update(p.id, { name: e.target.value })} /></label><FloorButton aria-label={`Remove ${p.name || `player ${i + 1}`}`} onClick={() => setPlayers(players.filter(x => x.id !== p.id))}>Remove</FloorButton></div>)}
+      <FloorButton onClick={makeSlots}>Assign categories</FloorButton>
     </> : <>
       <p>Assign a different category to every tile, or fill unassigned tiles randomly. Review the floor order below before starting.</p>
       <p role="status">Unassigned or invalid slots: {invalid.length} of {slots.length}</p>
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{slots.map((s, i) => <label key={i} className="flex flex-col gap-1 rounded border border-white/30 p-3">Tile {i + 1}: {players.find(p => p.id === s.playerId)?.name}<select className={input} value={s.category} onChange={e => setSlots(slots.map((slot, j) => j === i ? { ...slot, category: e.target.value } : slot))}><option value="">Unassigned</option>{s.category && !available.some(c => c.id === s.category) && <option value={s.category}>Unavailable: {s.category}</option>}{available.filter(c => !used.has(c.id) || c.id === s.category).map(c => <option key={c.id} value={c.id}>{categoryTypeLabel(c.id, categories)}: {c.name}</option>)}</select></label>)}</div>
-      <div className="flex flex-wrap gap-2"><button className={button} onClick={() => setAssigning(false)}>Edit roster</button><button className={button} onClick={fillRandom}>Random fill unassigned</button><button className={button} disabled={!canStart} onClick={start}>Start game</button></div>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{slots.map((s, i) => <label key={i} className="flex flex-col gap-1 rounded border border-white/30 p-3">Tile {i + 1}: {players.find(p => p.id === s.playerId)?.name}<select className={input} value={s.category} onChange={e => setSlots(slots.map((slot, j) => j === i ? { ...slot, category: e.target.value } : slot))}><option value="">Unassigned</option>{s.category && !available.some(c => c.id === s.category) && <option value={s.category}>Unavailable: {s.category}</option>}<CategoryOptions categories={available.filter(c => !used.has(c.id) || c.id === s.category)} stored={categories} /></select></label>)}</div>
+      <div className="flex flex-wrap gap-2"><FloorButton onClick={() => setAssigning(false)}>Edit roster</FloorButton><FloorButton onClick={fillRandom}>Random fill unassigned</FloorButton><FloorButton disabled={!canStart} onClick={start}>Start game</FloorButton></div>
     </>}
     {error && <p role="alert" className="text-yellow-300">{error}</p>}
-    <button className={button} onClick={onCancel}>Cancel</button>
+    <FloorButton onClick={onCancel}>Cancel</FloorButton>
   </div></FloorPageLayout>;
 }

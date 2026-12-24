@@ -14,7 +14,22 @@ export function sameTerritory(a: FloorData, b: FloorData): boolean {
   return samePlayer(a, b) && a.category === b.category;
 }
 
-export function neighbours(index: number, length: number, columns = 4): number[] {
+/**
+ * Columns of the floor for this many tiles: slightly wider than tall, and
+ * preferring a full last row. Both windows draw the floor with this and
+ * `neighbours` depends on it, so what looks adjacent is what can be challenged.
+ */
+export function gridColumns(length: number): number {
+  if (length < 2) return 1;
+  const ideal = Math.sqrt(length * 1.5);
+  const base = Math.round(ideal);
+  const gaps = (columns: number) => Math.ceil(length / columns) * columns - length;
+  return [base - 1, base, base + 1]
+    .filter(columns => columns >= 1 && columns <= length)
+    .sort((a, b) => gaps(a) - gaps(b) || Math.abs(a - ideal) - Math.abs(b - ideal))[0];
+}
+
+export function neighbours(index: number, length: number, columns = gridColumns(length)): number[] {
   if (index < 0 || index >= length || columns < 1) return [];
   return [index - columns, index + columns, ...(index % columns ? [index - 1] : []), ...(index % columns < columns - 1 ? [index + 1] : [])].filter(i => i >= 0 && i < length);
 }
@@ -62,4 +77,16 @@ export function randomizerCandidates(pieces: FloorData[]): FloorData[] {
     if (eligible) candidates.set(key, eligible);
   }
   return [...candidates.values()];
+}
+
+/**
+ * Who the Randomizer may pick. Once everyone left has played, a new cycle
+ * starts; save the returned `pieces` so that reset lasts beyond this pick.
+ */
+export function randomizerCycle(pieces: FloorData[]): { pieces: FloorData[]; candidates: FloorData[] } {
+  const candidates = randomizerCandidates(pieces);
+  if (candidates.length) return { pieces, candidates };
+  const reset = pieces.map(p => ({ ...p, hasPlayed: false }));
+  const next = randomizerCandidates(reset);
+  return next.length ? { pieces: reset, candidates: next } : { pieces, candidates: [] };
 }

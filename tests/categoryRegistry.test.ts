@@ -189,6 +189,11 @@ describe("listing categories for the host", () => {
     expect(categoryTypeLabel("community:abc-123", community)).toBe("Community");
   });
 
+  it("corrects misspelled labels without changing the saved ids", () => {
+    expect(listed.find((c) => c.id === "Superheros")?.name).toBe("Superheroes");
+    expect(listed.find((c) => c.id === "Time Tables")?.name).toBe("Times Tables");
+  });
+
   it("lists community categories under their name, not their id", () => {
     const airportCarpets = listed.find((c) => c.name === "Airport Carpets");
     expect(airportCarpets?.id).toBe(`${COMMUNITY_ID_PREFIX}zzz-999`);

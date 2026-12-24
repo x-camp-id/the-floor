@@ -11,7 +11,7 @@ import { CategoryId, FloorData, GameDetails } from "../data";
 import { categoryDisplayName } from "../categories/registry";
 import { WinScreen } from "./win-screen";
 import { HostPreparing } from "./host-preparing";
-import { eligibleTargets, eligibleTerritory, markPlayerPlayed, mergeTerritories, playerKey, randomizerCandidates, samePlayer, sameTerritory } from "../../lib/floor-game";
+import { eligibleTargets, eligibleTerritory, gridColumns, markPlayerPlayed, mergeTerritories, playerKey, randomizerCycle, samePlayer, sameTerritory } from "../../lib/floor-game";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import { FloorPiece } from "./floor-piece";
 import {
@@ -92,7 +92,6 @@ export function Projector() {
 
   const randomizeIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const randomizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const finalSelectedPieceRef = useRef<FloorData | null>(null);
 
   useEffect(() => () => {
     if (randomizeIntervalRef.current) clearInterval(randomizeIntervalRef.current);
@@ -101,61 +100,33 @@ export function Projector() {
 
   const onRandomize = useCallback(() => {
     if (isRandomizingRef.current || round) return;
+    if (!gameDetails) return;
+    const { pieces, candidates } = randomizerCycle(gameDetails.data);
+    if (candidates.length === 0) return;
+
     isRandomizingRef.current = true;
-    emitSound("choosing-the-contestant");
     setIsRandomizing(true);
+    emitSound("choosing-the-contestant");
+    // Everyone had played: save the new cycle, or it would reset every time.
+    if (pieces !== gameDetails.data) setGameDetails({ ...gameDetails, data: pieces });
 
-    // Clear any existing randomize timers
-    if (randomizeIntervalRef.current) {
-      clearInterval(randomizeIntervalRef.current);
-    }
-    if (randomizeTimeoutRef.current) {
-      clearTimeout(randomizeTimeoutRef.current);
-    }
+    const pick = () =>
+      setSelectedFloorPiece(
+        candidates[Math.floor(Math.random() * candidates.length)]
+      );
+    randomizeIntervalRef.current = setInterval(pick, 250);
 
-    const unrandomizedPieces = randomizerCandidates(gameDetails?.data ?? []);
-    finalSelectedPieceRef.current = null;
-
-    if (unrandomizedPieces.length === 0) {
-      isRandomizingRef.current = false;
-      setIsRandomizing(false);
-      return;
-    }
-
-    // Start interval that picks a random piece every second
-    randomizeIntervalRef.current = setInterval(() => {
-      const randomFloorPiece =
-        unrandomizedPieces[
-          Math.floor(Math.random() * unrandomizedPieces.length)
-        ];
-      if (randomFloorPiece) {
-        finalSelectedPieceRef.current = randomFloorPiece;
-        setSelectedFloorPiece(randomFloorPiece);
-      }
-    }, 250);
-
-    // Random duration between 4 and 6 seconds
-    const randomDuration = 2000 + Math.random() * 2000; // 4000-6000ms
-
-    // After random duration, stop the interval and mark the final piece as randomized
+    // Settle after 2 to 4 seconds. The pick only counts as a turn once a duel
+    // starts, so going back to the floor doesn't use it up.
     randomizeTimeoutRef.current = setTimeout(() => {
       if (randomizeIntervalRef.current) {
         clearInterval(randomizeIntervalRef.current);
         randomizeIntervalRef.current = null;
       }
-
-      const finalPiece = finalSelectedPieceRef.current;
-      if (finalPiece) {
-        setGameDetails((prev) => {
-          return {
-            ...prev,
-            data: markPlayerPlayed(prev?.data ?? [], finalPiece),
-          };
-        });
-      }
+      pick();
       isRandomizingRef.current = false;
       setIsRandomizing(false);
-    }, randomDuration);
+    }, 2000 + Math.random() * 2000);
   }, [gameDetails, round, setSelectedFloorPiece, setGameDetails]);
 
   useEffect(() => {
@@ -214,19 +185,24 @@ export function Projector() {
   const onStartRound = useCallback(
     (floorPiece: FloorData) => {
       if (isRandomizingRef.current || round) return;
+      if (!gameDetails) return;
       if (selectedFloorPiece == null) {
-        setSelectedFloorPiece(eligibleTerritory(gameDetails?.data ?? [], floorPiece));
+        setSelectedFloorPiece(eligibleTerritory(gameDetails.data, floorPiece));
         return;
       }
 
-      if (!eligibleTargets(gameDetails?.data ?? [], selectedFloorPiece).some(i => sameTerritory((gameDetails?.data ?? [])[i], floorPiece))) return;
+      if (!eligibleTargets(gameDetails.data, selectedFloorPiece).some(i => sameTerritory(gameDetails.data[i], floorPiece))) return;
+      setGameDetails({
+        ...gameDetails,
+        data: markPlayerPlayed(gameDetails.data, selectedFloorPiece),
+      });
       setRound({
         category: floorPiece.category,
         challenger: selectedFloorPiece,
         defender: floorPiece,
       });
     },
-    [selectedFloorPiece, setSelectedFloorPiece, setRound, gameDetails, round]
+    [selectedFloorPiece, setSelectedFloorPiece, setRound, setGameDetails, gameDetails, round]
   );
 
   // Tile clicks from the presenter follow the same rules as clicking a tile
@@ -279,7 +255,7 @@ export function Projector() {
   if (!mounted) {
     return (
       <FloorPageLayout>
-        <div className="grid grid-cols-4 grid-rows-10 h-full p-20 w-full" />
+        <div className="h-screen w-full" />
       </FloorPageLayout>
     );
   }
@@ -305,9 +281,20 @@ export function Projector() {
     );
   }
 
+  const columns = gridColumns(gameDetails.data.length);
+  const rows = Math.ceil(gameDetails.data.length / columns);
+
   return (
     <FloorPageLayout>
-      <div className="grid grid-cols-4 grid-rows-9 h-full p-20 w-full">
+      <div
+        className="grid h-screen w-full p-8"
+        style={{
+          // Tiles inherit this, so names grow and shrink with the tile.
+          fontSize: `max(0.75rem, min(${10 / columns}vw, ${22 / rows}vh))`,
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+        }}
+      >
         {gameDetails?.data?.map((floorPiece: FloorData, index: number) => {
           const isSameCategoryAndPerson =
             !!selectedFloorPiece && sameTerritory(selectedFloorPiece, floorPiece);

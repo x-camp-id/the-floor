@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
-    "@vercel/analytics": "^1.6.1",
     "ai": "^7.0.97",
     "aws4fetch": "^1.0.20",
     "canvas-confetti": "^1.9.4",

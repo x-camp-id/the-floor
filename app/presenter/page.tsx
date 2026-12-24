@@ -6,17 +6,17 @@ import {
   categoryDisplayName,
   isAudioExample,
   listSelectableCategories,
-  categoryTypeLabel,
   resolveCategory,
   type ResolvedExample,
 } from "../categories/registry";
+import CategoryOptions from "../components/CategoryOptions";
 import { useCommunityCategories } from "../categories/useCommunityCategories";
 import { REVEAL_STATE, RoundDisplay } from "../projector/round";
 import FloorButton from "../components/FloorButton";
 import FloorPageLayout from "../components/FloorPageLayout";
 import { useLocalStorage } from "usehooks-ts";
 import Link from "next/link";
-import { eligibleTargets, playerKey, sameTerritory } from "../../lib/floor-game";
+import { eligibleTargets, gridColumns, playerKey, sameTerritory } from "../../lib/floor-game";
 import Setup from "./setup";
 import { emitSound, useSoundHost } from "../projector/sound-bus";
 import { useSoundMuted } from "../projector/sound-output";
@@ -97,7 +97,7 @@ function ProjectorHint({
     <div className="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-4 rounded-lg border-2 border-yellow-400/70 bg-yellow-400/10 p-4">
       <p className="flex-1 text-white/90">
         <span className="font-bold text-yellow-300">Projector:</span> open it
-        once, drag it to the TV and fullscreen it (F11). Leave it there -- it
+        once, drag it to the TV and fullscreen it (F11). Leave it there: it
         shows &ldquo;Host is preparing&rdquo; and follows everything you do
         here.
       </p>
@@ -268,7 +268,7 @@ function SoundOutputPicker({
           &ldquo;Also share tab audio&rdquo; on.
           {projectors > 0 && !projectorAudioUnlocked && (
             <span className="block mt-1 font-semibold text-yellow-300">
-              ⚠ Click once anywhere on the projector window -- browsers
+              ⚠ Click once anywhere on the projector window. Browsers
               won&rsquo;t let it play sound until it&rsquo;s been clicked.
             </span>
           )}
@@ -300,10 +300,15 @@ function PresenterFloor({
     <div className="flex flex-col gap-3">
       <p className="text-white/80">
         {selected
-          ? `${selected.person} is challenging -- click a yellow tile to start the duel, or "Go Back to Floor" to cancel.`
+          ? `${selected.person} is challenging. Click a yellow tile to start the duel, or "Go Back to Floor" to cancel.`
           : "Click a tile to pick the challenger, or use the Randomizer."}
       </p>
-      <div className="grid grid-cols-4 gap-1">
+      <div
+        className="grid gap-1"
+        style={{
+          gridTemplateColumns: `repeat(${gridColumns(pieces.length)}, minmax(0, 1fr))`,
+        }}
+      >
         {pieces.map((piece, i) => {
           const isSelected = !!selected && sameTerritory(piece, selected);
           const isNeighbour = neighbours.includes(i);
@@ -331,6 +336,75 @@ function PresenterFloor({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Ends the duel by hand. Asks on the page instead of with window.confirm(),
+ * which can freeze the projector's clock while its dialog is open.
+ */
+function ForceWin({
+  challenger,
+  defender,
+  disabled,
+  onConfirm,
+}: {
+  challenger: string;
+  defender: string;
+  disabled: boolean;
+  onConfirm: (winner: "challenger" | "defender") => void;
+}) {
+  const [asking, setAsking] = useState<"challenger" | "defender" | null>(null);
+
+  if (asking && !disabled) {
+    return (
+      <div
+        role="alertdialog"
+        aria-label="Confirm Force Win"
+        className="flex flex-col gap-3 rounded-lg border-2 border-yellow-400 bg-yellow-400/10 p-3"
+      >
+        <p className="font-semibold text-yellow-200">
+          End this round and give the win to{" "}
+          {asking === "challenger" ? challenger : defender}?
+        </p>
+        <div className="flex gap-3">
+          <FloorButton
+            className="flex-1 text-sm"
+            onClick={() => {
+              setAsking(null);
+              onConfirm(asking);
+            }}
+          >
+            Yes, end round
+          </FloorButton>
+          <FloorButton
+            className="flex-1 text-sm"
+            onClick={() => setAsking(null)}
+          >
+            Cancel
+          </FloorButton>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex gap-3">
+      <FloorButton
+        className="flex-1 text-sm"
+        disabled={disabled}
+        onClick={() => setAsking("challenger")}
+      >
+        Force Win ({challenger})
+      </FloorButton>
+      <FloorButton
+        className="flex-1 text-sm"
+        disabled={disabled}
+        onClick={() => setAsking("defender")}
+      >
+        Force Win ({defender})
+      </FloorButton>
     </div>
   );
 }
@@ -481,16 +555,39 @@ export default function PresenterPage() {
     useProjectorCount();
   const [roundSeconds, setRoundSeconds] = useRoundSeconds();
   const settingsPanel = (
-    <>
+    <details className="w-full max-w-3xl rounded-lg border-2 border-white/20 bg-black/30">
+      <summary className="cursor-pointer p-3 font-semibold text-white">
+        Sound &amp; time settings
+        <span className="ml-2 text-sm font-normal text-white/60">
+          {roundSeconds}s per player
+          {muted && " · all audio muted"}
+        </span>
+        {/* Must be seen even while the panel is closed. */}
+        {soundOutput === "projector" &&
+          projectorCount > 0 &&
+          !projectorAudioUnlocked && (
+            <span className="mt-1 block text-sm text-yellow-300">
+              ⚠ Click the projector window once to enable sound.
+            </span>
+          )}
+      </summary>
+      <div className="flex flex-col items-start gap-3 p-3 pt-0">
       <SoundOutputPicker
         output={soundOutput}
         onChange={setSoundOutput}
         projectors={projectorCount}
         projectorAudioUnlocked={projectorAudioUnlocked}
       />
-      <button type="button" onClick={() => setMuted(!muted)} className="rounded border px-3 py-2">{muted ? "Unmute all audio" : "Mute all audio"}</button>
-      <RoundTimeSetting seconds={roundSeconds} onChange={setRoundSeconds} />
-    </>
+        <button
+          type="button"
+          onClick={() => setMuted(!muted)}
+          className="cursor-pointer rounded border border-white/40 px-2 py-1 text-xs text-white/80 hover:bg-white/10"
+        >
+          {muted ? "Unmute all audio" : "Mute all audio"}
+        </button>
+        <RoundTimeSetting seconds={roundSeconds} onChange={setRoundSeconds} />
+      </div>
+    </details>
   );
 
   // Song categories: the clip is audible only while someone is guessing it.
@@ -623,6 +720,8 @@ export default function PresenterPage() {
     const handleKeyPress = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || target?.isContentEditable || target?.closest("input, textarea, select, button, [contenteditable=true]")) return;
+      // Space on the settings panel opens and closes it.
+      if (event.code === "Space" && target?.closest("summary")) return;
       // Only handle keyboard shortcuts when in round mode
       if (!roundDetails) return;
 
@@ -698,13 +797,10 @@ export default function PresenterPage() {
               className="w-full sm:w-auto bg-gray-900 text-white p-3 rounded-md border-2 border-[#00d4ff] focus:outline-none focus:ring-2 focus:ring-[#00d4ff] focus:ring-offset-2 focus:ring-offset-black"
               style={{ boxShadow: "0 0 10px rgba(0, 212, 255, 0.3)" }}
             >
-              {listSelectableCategories(communityCategories).map(
-                ({ id, name }) => (
-                  <option key={id} value={id}>
-                    {`(${categoryTypeLabel(id, communityCategories)}) ${name}`}
-                  </option>
-                )
-              )}
+              <CategoryOptions
+                categories={listSelectableCategories(communityCategories)}
+                stored={communityCategories}
+              />
             </select>
           </label>
           <div className="flex flex-col sm:flex-row justify-between gap-4 mt-6">
@@ -728,163 +824,125 @@ export default function PresenterPage() {
     );
   }
 
-  // ROUND MODE
+  // ROUND MODE: clocks, answer and controls first, so the host never has to
+  // scroll for them during a duel.
   if (roundDetails) {
+    const isFinished = roundDetails.roundState === REVEAL_STATE.FINISHED;
+    const notStarted = roundDetails.roundState === REVEAL_STATE.NOT_STARTED;
+    const example = roundDetails.example;
     return (
       <FloorPageLayout>
-        <div className="p-8 md:p-20 flex flex-col gap-6">
-          <h3
-            className="text-4xl font-bold mb-6 glow-text"
-            style={{ color: "#00d4ff" }}
-          >
-            Round Details
-          </h3>
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
+          <h3 className="sr-only">Round Details</h3>
           {desktopPlayWarning}
-          {settingsPanel}
           <PresenterTimer round={roundDetails} roundSeconds={roundSeconds} />
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
-            {roundDetails.roundState === REVEAL_STATE.NOT_STARTED && (
+          <div className="flex flex-col gap-1 rounded-lg border-2 border-[#00d4ff] bg-gray-900/50 p-4">
+            <p className="flex justify-between text-sm text-white/60">
+              <span>Current answer</span>
+              <span>
+                {roundDetails.exampleIndex + 1} of {examples.length}
+              </span>
+            </p>
+            <p
+              className="text-3xl font-bold glow-text"
+              style={{ color: "#00d4ff" }}
+            >
+              {example?.name}
+              {example && isAudioExample(example) && (
+                <span className="text-white/70"> — {example.artist}</span>
+              )}
+            </p>
+            {!!example?.alternatives.length && (
+              <p className="text-lg text-white">
+                Alternatives:{" "}
+                <span className="font-semibold" style={{ color: "#ff6b35" }}>
+                  {example.alternatives.join(", ")}
+                </span>
+              </p>
+            )}
+          </div>
+          <div>
+            {notStarted && (
               <FloorButton
-                variant="rectangular"
-                className="cursor-pointer font-bold text-lg"
+                className="font-bold text-lg"
                 onClick={() => triggerStartRound()}
               >
                 Start Round
               </FloorButton>
             )}
-            {roundDetails.roundState === REVEAL_STATE.FINISHED && (
+            {isFinished && (
               <FloorButton
-                variant="rectangular"
-                className="cursor-pointer font-bold text-lg"
+                className="font-bold text-lg"
                 onClick={() => triggerFinishRound()}
               >
                 Finish Round
               </FloorButton>
             )}
-            {roundDetails.roundState !== REVEAL_STATE.FINISHED &&
-              roundDetails.roundState !== REVEAL_STATE.NOT_STARTED && (
-                <div className="flex flex-col gap-4">
-                  <p className="text-xl text-white font-semibold">
-                    Use the keyboard to pass or correct the round:
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <FloorButton
-                      variant="rectangular"
-                      className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                      onClick={() => triggerRevealRound()}
-                      style={{ backgroundColor: "#16a34a", borderColor: "#86efac" }}
-                      disabled={!canMarkAnswer(roundDetails)}
-                    >
-                      Correct{" "}
-                      <code className="ml-2 px-2 py-1 bg-black/30 rounded">
-                        [1]
-                      </code>
-                    </FloorButton>
-                    <FloorButton
-                      variant="rectangular"
-                      className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                      onClick={() => triggerPassRound()}
-                      style={{ backgroundColor: "#dc2626", borderColor: "#fca5a5" }}
-                      disabled={!canMarkAnswer(roundDetails)}
-                    >
-                      Pass{" "}
-                      <code className="ml-2 px-2 py-1 bg-black/30 rounded">
-                        [2]
-                      </code>
-                    </FloorButton>
-                    <FloorButton variant="rectangular" className="cursor-pointer font-bold text-lg" style={{ backgroundColor: "#ffffff", color: "#111827", borderColor: "#d1d5db" }} disabled={!canMarkAnswer(roundDetails)} onClick={() => emitSound("incorrect-buzz")}>Incorrect [Space]</FloorButton>
-                    {roundDetails.example &&
-                      isAudioExample(roundDetails.example) && (
-                        <FloorButton
-                          variant="rectangular"
-                          className="cursor-pointer font-bold text-lg"
-                          onClick={() => triggerReplaySong()}
-                        >
-                          Replay song{" "}
-                          <code className="ml-2 px-2 py-1 bg-black/30 rounded">
-                            [R]
-                          </code>
-                        </FloorButton>
-                      )}
-                  </div>
-                </div>
-              )}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div
-              className="flex flex-col gap-4 bg-gray-900/50 p-6 rounded-lg border-2 border-[#00d4ff]"
-              style={{ boxShadow: "0 0 20px rgba(0, 212, 255, 0.2)" }}
-            >
-              <p className="text-xl text-white">
-                Current Answer:{" "}
-                <span
-                  className="font-bold glow-text"
-                  style={{ color: "#00d4ff" }}
+            {!isFinished && !notStarted && (
+              <div className="flex flex-wrap gap-3">
+                <FloorButton
+                  variant="rectangular"
+                  className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  onClick={() => triggerRevealRound()}
+                  style={{ backgroundColor: "#16a34a", borderColor: "#86efac" }}
+                  disabled={!canMarkAnswer(roundDetails)}
                 >
-                  {roundDetails.example?.name}
-                </span>
+                  Correct{" "}
+                  <code className="ml-2 px-2 py-1 bg-black/30 rounded">
+                    [1]
+                  </code>
+                </FloorButton>
+                <FloorButton
+                  variant="rectangular"
+                  className="cursor-pointer font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  onClick={() => triggerPassRound()}
+                  style={{ backgroundColor: "#dc2626", borderColor: "#fca5a5" }}
+                  disabled={!canMarkAnswer(roundDetails)}
+                >
+                  Pass{" "}
+                  <code className="ml-2 px-2 py-1 bg-black/30 rounded">
+                    [2]
+                  </code>
+                </FloorButton>
+                <FloorButton variant="rectangular" className="cursor-pointer font-bold text-lg" style={{ backgroundColor: "#ffffff", color: "#111827", borderColor: "#d1d5db" }} disabled={!canMarkAnswer(roundDetails)} onClick={() => emitSound("incorrect-buzz")}>Incorrect [Space]</FloorButton>
                 {roundDetails.example &&
                   isAudioExample(roundDetails.example) && (
-                    <span className="text-white/70">
-                      {" "}
-                      — {roundDetails.example.artist}
-                    </span>
+                    <FloorButton
+                      variant="rectangular"
+                      className="cursor-pointer font-bold text-lg"
+                      onClick={() => triggerReplaySong()}
+                    >
+                      Replay song{" "}
+                      <code className="ml-2 px-2 py-1 bg-black/30 rounded">
+                        [R]
+                      </code>
+                    </FloorButton>
                   )}
-              </p>
-              <p className="text-lg text-white">
-                Example #:{" "}
-                <span className="font-bold" style={{ color: "#00d4ff" }}>
-                  {roundDetails.exampleIndex}
-                </span>
-              </p>
-              <p className="text-lg text-white">
-                Total # of Examples:{" "}
-                <span className="font-bold" style={{ color: "#00d4ff" }}>
-                  {examples?.length}
-                </span>
-              </p>
-
-              <p className="text-lg text-white">
-                Alternatives:{" "}
-                <span className="font-semibold" style={{ color: "#ff6b35" }}>
-                  {roundDetails.example?.alternatives.join(", ")}
-                </span>
-              </p>
-
-              <div className="flex flex-row gap-3 mt-4">
-                <FloorButton
-                  variant="rectangular"
-                  className="cursor-pointer font-semibold text-sm flex-1"
-                  onClick={() => triggerFinishRound("challenger")}
-                >
-                  Force Win ({roundDetails.challenger.person})
-                </FloorButton>
-
-                <FloorButton
-                  variant="rectangular"
-                  className="cursor-pointer font-semibold text-sm flex-1"
-                  onClick={() => triggerFinishRound("defender")}
-                >
-                  Force Win ({roundDetails.defender.person})
-                </FloorButton>
               </div>
-            </div>
-
+            )}
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {roundDetails.category && (
               // White like the projector's board: RoundDisplay draws black
               // text and plenty of the pictures are transparent PNGs meant for
               // a light background. It also needs a real height -- the images
               // are absolutely positioned at h-full.
-              <div
-                className="h-[45vh] bg-white p-4 rounded-lg border-2 border-[#00d4ff] overflow-hidden"
-                style={{ boxShadow: "0 0 20px rgba(0, 212, 255, 0.2)" }}
-              >
+              <div className="h-[40vh] overflow-hidden rounded-lg border-2 border-[#00d4ff] bg-white p-4">
                 <RoundDisplay
                   examples={examples}
                   selectedExampleIndex={roundDetails.exampleIndex}
                 />
               </div>
             )}
+            <div className="flex flex-col gap-4">
+              <ForceWin
+                challenger={roundDetails.challenger.person}
+                defender={roundDetails.defender.person}
+                disabled={isFinished}
+                onConfirm={triggerFinishRound}
+              />
+              {settingsPanel}
+            </div>
           </div>
         </div>
       </FloorPageLayout>
@@ -960,7 +1018,8 @@ export default function PresenterPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <FloorButton
               variant="rectangular"
-              className="font-semibold"
+              className="font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={projectorCount === 0}
               onClick={() => triggerRandomizer()}
             >
               Randomizer
@@ -984,6 +1043,11 @@ export default function PresenterPage() {
               End Game
             </FloorButton>
           </div>
+          {projectorCount === 0 && (
+            <p role="status" className="text-center text-yellow-300">
+              Buka projector dulu
+            </p>
+          )}
           <PresenterFloor
             pieces={liveGameDetails.data}
             selected={selectedFloorPiece}

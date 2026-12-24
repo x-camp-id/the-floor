@@ -266,11 +266,13 @@ export const resolveCategory = (
  * sets on top where they're easy to find, then curated, then community, each
  * group alphabetical -- the order the presenter's dropdown shows.
  */
-// Preserve existing labels for other curated categories while these ids remain stable.
+// Ids are saved in games, so a wrong or outdated one is corrected on screen only.
+const LISTED_BY_NAME = new Set<Category>([
+  "Tebak Idol K-Pop Cowo", "Tebak Idol K-Pop Cewe", "Superheros", "Time Tables",
+]);
+
 export const curatedListName = (id: Category): string =>
-  id === "Tebak Idol K-Pop Cowo" || id === "Tebak Idol K-Pop Cewe"
-    ? CATEGORY_METADATA[id].name
-    : id;
+  LISTED_BY_NAME.has(id) ? CATEGORY_METADATA[id].name : id;
 
 // Hidden from new games, but retained in metadata for existing saved games.
 export const UNAVAILABLE_CURATED_CATEGORIES = new Set<Category>([

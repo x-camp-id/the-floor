@@ -14,6 +14,15 @@ import Link from "next/link";
 import { categoryTypeLabel, curatedImageSrc, curatedListName, listAvailableCuratedCategoryIds, isAudioExample, isDailyCategoryId } from "./registry";
 import { useCommunityCategories } from "./useCommunityCategories";
 
+const TYPE_FILTERS = ["All", "Audio", "Image", "Text"] as const;
+
+const TYPE_BADGE = {
+  Audio: "bg-[#ff6b35] text-black",
+  Community: "bg-white text-black",
+  Image: "bg-[#00d4ff] text-black",
+  Text: "bg-yellow-300 text-black",
+};
+
 /** What the browse view needs from either a curated category or a daily set. */
 type BrowsableCategory = {
   name: string;
@@ -28,6 +37,8 @@ export default function CategoriesPage() {
     CategoryId | undefined
   >(undefined);
   const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] =
+    useState<(typeof TYPE_FILTERS)[number]>("All");
 
   // The hook fetches today's Daily Music sets into the shared store; only
   // those are listed here, not community categories (they have their own page).
@@ -62,6 +73,7 @@ export default function CategoriesPage() {
   // Filter categories based on search query
   const typeOrder = { Audio: 0, Image: 1, Text: 2, Community: 3 };
   const filteredCategories = [...browsable.keys()]
+    .filter((id) => typeFilter === "All" || categoryTypeLabel(id, stored) === typeFilter)
     .filter((id) => browsable.get(id)!.name.toLowerCase().includes(searchQuery.toLowerCase()))
     .sort((a, b) => typeOrder[categoryTypeLabel(a, stored)] - typeOrder[categoryTypeLabel(b, stored)] ||
       browsable.get(a)!.name.localeCompare(browsable.get(b)!.name));
@@ -259,15 +271,34 @@ export default function CategoriesPage() {
           />
         </div>
 
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by type">
+          {TYPE_FILTERS.map((type) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={typeFilter === type}
+              onClick={() => setTypeFilter(type)}
+              className={`cursor-pointer rounded-md border border-white/30 px-3 py-1.5 font-semibold ${
+                typeFilter === type
+                  ? "bg-[#00d4ff] text-black"
+                  : "text-white/80 hover:bg-white/10"
+              }`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+
         {/* Categories Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[70vh] overflow-y-auto">
           {filteredCategories.length === 0 ? (
             <div className="col-span-full text-center text-white/60 py-8">
-              No categories found matching your search
+              No categories found
             </div>
           ) : (
             filteredCategories.map((category) => {
               const categoryData = browsable.get(category)!;
+              const type = categoryTypeLabel(category, stored);
               return (
                 <FloorButton
                   key={category}
@@ -282,7 +313,12 @@ export default function CategoriesPage() {
                     });
                   }}
                 >
-                  <span className="text-center">{`(${categoryTypeLabel(category, stored)}) ${categoryData.name}`}</span>
+                  <span
+                    className={`rounded px-2 py-0.5 text-xs font-bold ${TYPE_BADGE[type]}`}
+                  >
+                    {type}
+                  </span>
+                  <span className="text-center">{categoryData.name}</span>
                   <span
                     className="text-xs font-normal"
                     style={{ color: "#00d4ff" }}

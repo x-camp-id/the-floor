@@ -24,11 +24,14 @@ export const handle = async (
       return fail(error.message, 400);
     }
 
-    // Deployed but not provisioned yet. Say which variables are missing rather
-    // than "something went wrong" -- it isn't a fault, it's a setup step, and
-    // the site sits in this state between merging and provisioning.
+    // Deployed but not provisioned yet. Players get a plain message; which
+    // variables are missing goes to the server log for whoever sets it up.
     if (error instanceof NotConfigured) {
-      return fail(error.message, 503);
+      console.warn("[community]", error.message);
+      return fail(
+        "Community categories aren't available yet. You can still play with all the built-in categories.",
+        503
+      );
     }
 
     console.error("[community]", error);
