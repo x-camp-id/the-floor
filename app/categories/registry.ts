@@ -280,6 +280,8 @@ export const UNAVAILABLE_CURATED_CATEGORIES = new Set<Category>([
   "Thanksgiving", "Spirit Halloween Catalogue", "Airport Codes", "Fair foods",
   "Fast food chains", "Comedians", "Reality tv shows", "Brand slogans",
   "Holidays", "Broadway shows", "NBA Teams",
+  "Top K-Pop All Time",
+  "Famous people who died before turning 30", "Rom Coms", "Board games", "Books", "Garage", "Fridge", "Amusement Parks", "The Office", "Apps",
 ]);
 
 export const listAvailableCuratedCategoryIds = (): Category[] =>

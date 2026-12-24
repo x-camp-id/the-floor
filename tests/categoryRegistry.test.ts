@@ -173,7 +173,7 @@ describe("listing categories for the host", () => {
     expect(firstCommunity).toBeGreaterThan(lastCurated);
     expect(listed.filter((c) => c.source === "community")).toHaveLength(2);
     expect(listed.filter((c) => c.source === "curated")).toHaveLength(
-      Object.keys(CATEGORY_METADATA).length - 16
+      Object.keys(CATEGORY_METADATA).length - 26
     );
   });
 

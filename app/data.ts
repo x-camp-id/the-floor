@@ -23159,3 +23159,22 @@ export const CATEGORY_METADATA: Record<Category, CategoryMetadata> = {
   "Top 50 Global Hits": Top50GlobalHitsCategory,
   "X-BLEND #10": XBlend10Category,
 };
+
+// "Top K-Pop All Time" is folded into "K-Pop Hits". The old id stays above so
+// saved games that use it still resolve.
+const songKey = (title: string) =>
+  title.replace(/\(.*?\)/g, "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+
+CATEGORY_METADATA["K-Pop Hits"] = {
+  ...WorkbookMusicCategory5,
+  examples: [
+    ...new Map(
+      (
+        [
+          ...TopKPopAllTimeCategory.examples,
+          ...WorkbookMusicCategory5.examples,
+        ] as AudioExample[]
+      ).map((example) => [songKey(example.name), example])
+    ).values(),
+  ],
+};
