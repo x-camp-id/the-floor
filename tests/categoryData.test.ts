@@ -43,6 +43,23 @@ const imageRefs = imageCategories.flatMap(([category, meta]) =>
   }))
 );
 
+/**
+ * Runs one rule over many categories and lists every offender by name, so a
+ * new category doesn't add new tests but a failure still says where to look.
+ */
+const problems = (
+  categories: typeof entries,
+  find: (examples: Example[]) => string[]
+) =>
+  categories.flatMap(([category, meta]) =>
+    find(meta.examples as Example[]).map((problem) => `${category}: ${problem}`)
+  );
+
+const duplicates = (values: string[]) =>
+  values.filter((value, i) => values.indexOf(value) !== i);
+
+const normalize = (value: string) => value.trim().toLowerCase();
+
 describe("category images resolve on a case-sensitive filesystem", () => {
   // Vercel builds on Linux. Windows and macOS are case-insensitive, so a
   // mismatch between data.ts and the files on disk looks fine locally and
@@ -99,10 +116,15 @@ describe("category images resolve on a case-sensitive filesystem", () => {
 });
 
 describe("category metadata is well formed", () => {
-  it.each(entries)("%s has a name, folder and examples", (_category, meta) => {
-    expect(meta.name.trim()).not.toBe("");
-    expect(meta.folder.trim()).not.toBe("");
-    expect(meta.examples.length).toBeGreaterThan(0);
+  it("gives every category a name, folder and examples", () => {
+    const incomplete = entries
+      .filter(
+        ([, meta]) =>
+          !meta.name.trim() || !meta.folder.trim() || !meta.examples.length
+      )
+      .map(([category]) => category);
+
+    expect(incomplete).toEqual([]);
   });
 
   it("uses lowercase kebab-case folder names", () => {
@@ -125,56 +147,63 @@ describe("category metadata is well formed", () => {
     expect(mixed, "a category must be all images or all text").toEqual([]);
   });
 
-  it.each(imageCategories)(
-    "%s has no duplicate example names",
-    (_category, meta) => {
-      const names = (meta.examples as Example[]).map((e) =>
-        e.name.trim().toLowerCase()
-      );
-      expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
-    }
-  );
+  it("has no duplicate example names within an image category", () => {
+    expect(
+      problems(imageCategories, (examples) =>
+        duplicates(examples.map((e) => normalize(e.name)))
+      )
+    ).toEqual([]);
+  });
 
-  it.each(textCategories)("%s asks each prompt only once", (_category, meta) => {
+  it("asks each prompt only once within a text category", () => {
     // In a text category `name` is the answer, so it repeats by design --
     // Math reaches 9 four different ways. The prompt is what must be unique.
-    const prompts = (meta.examples as Example[])
-      .filter(isTextExample)
-      .map((e) => e.text.trim().toLowerCase());
-    expect(prompts.filter((p, i) => prompts.indexOf(p) !== i)).toEqual([]);
+    expect(
+      problems(textCategories, (examples) =>
+        duplicates(examples.filter(isTextExample).map((e) => normalize(e.text)))
+      )
+    ).toEqual([]);
   });
 
-  it.each(imageCategories)("%s reuses no image file", (_category, meta) => {
-    const images = (meta.examples as Example[])
-      .filter(isImageExample)
-      .map((e) => e.image);
-    expect(images.filter((img, i) => images.indexOf(img) !== i)).toEqual([]);
+  it("reuses no image file within a category", () => {
+    expect(
+      problems(imageCategories, (examples) =>
+        duplicates(examples.filter(isImageExample).map((e) => e.image))
+      )
+    ).toEqual([]);
   });
 
-  it.each(entries)("%s has usable example names", (_category, meta) => {
-    const blank = (meta.examples as Example[]).filter(
-      (e) => typeof e.name !== "string" || e.name.trim() === ""
-    );
-    expect(blank).toEqual([]);
+  it("has usable example names", () => {
+    expect(
+      problems(entries, (examples) =>
+        examples.flatMap((e, i) =>
+          typeof e.name !== "string" || !e.name.trim()
+            ? [`example ${i + 1} has no name`]
+            : []
+        )
+      )
+    ).toEqual([]);
   });
 
-  it.each(entries)("%s has clean alternatives", (_category, meta) => {
-    for (const example of meta.examples as Example[]) {
-      expect(
-        Array.isArray(example.alternatives),
-        `${example.name}: alternatives must be an array`
-      ).toBe(true);
-
-      const alts = example.alternatives.map((a) => a.trim().toLowerCase());
-      expect(
-        alts.filter((a) => a === ""),
-        `${example.name}: empty alternative`
-      ).toEqual([]);
-      expect(
-        alts.filter((a, i) => alts.indexOf(a) !== i),
-        `${example.name}: duplicate alternative`
-      ).toEqual([]);
-    }
+  it("has clean alternatives", () => {
+    expect(
+      problems(entries, (examples) =>
+        examples.flatMap((e) => {
+          if (!Array.isArray(e.alternatives)) {
+            return [`${e.name}: alternatives must be an array`];
+          }
+          const alternatives = e.alternatives.map(normalize);
+          return [
+            ...(alternatives.includes("")
+              ? [`${e.name}: empty alternative`]
+              : []),
+            ...duplicates(alternatives).map(
+              (a) => `${e.name}: duplicate alternative "${a}"`
+            ),
+          ];
+        })
+      )
+    ).toEqual([]);
   });
 });
 
